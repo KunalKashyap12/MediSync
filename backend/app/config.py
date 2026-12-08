@@ -1,10 +1,12 @@
 """Centralized application configuration and tunables for MediSync."""
 
+import json
 from datetime import date
 from functools import lru_cache
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -20,7 +22,29 @@ class Settings(BaseSettings):
     api_prefix: str = "/api/v1"
     currency_symbol: str = "₹"
     database_url: str = "sqlite:///./medisync.db"
-    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    cors_origins: Annotated[list[str], NoDecode] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _parse_cors_origins(cls, v: object) -> list[str]:
+        if isinstance(v, list):
+            return [str(item).strip().rstrip("/") for item in v if str(item).strip()]
+        if isinstance(v, str):
+            raw = v.strip()
+            if not raw:
+                return ["http://localhost:5173", "http://127.0.0.1:5173"]
+            if raw.startswith("["):
+                parsed = json.loads(raw)
+                return [
+                    str(item).strip().rstrip("/")
+                    for item in parsed
+                    if str(item).strip()
+                ]
+            return [item.strip().rstrip("/") for item in raw.split(",") if item.strip()]
+        return ["http://localhost:5173", "http://127.0.0.1:5173"]
 
     # Deterministic simulated reference date ("today" in simulated dataset)
     reference_date: date = date(2026, 12, 7)
