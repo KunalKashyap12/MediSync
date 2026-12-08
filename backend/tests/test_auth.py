@@ -1,0 +1,142 @@
+"""Tests for demo authentication, HttpOnly/SameSite cookie flags, throttling, and RBAC."""
+
+from pathlib import Path
+from typing import Generator
+
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
+from app.config import Settings, get_settings
+from app.data.repo import create_session_factory, get_db
+from app.data.seed import seed_database
+from app.main import create_app
+from app.services.auth import reset_login_throttle
+from app.services.engine import invalidate_snapshot_cache
+
+
+def _make_auth_client(tmp_path: Path) -> tuple[TestClient, Settings]:
+    db_file = tmp_path / "test_auth.db"
+    test_settings = Settings(database_url=f"sqlite:///{db_file}")
+    factory = create_session_factory(test_settings)
+    with factory() as seed_db:
+        seed_database(seed_db, settings=test_settings)
+
+    invalidate_snapshot_cache()
+    reset_login_throttle()
+    app = create_app()
+
+    def override_settings() -> Settings:
+        return test_settings
+
+    def override_db() -> Generator[Session, None, None]:
+        db = factory()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_settings] = override_settings
+    app.dependency_overrides[get_db] = override_db
+    return TestClient(app), test_settings
+
+
+def test_login_cookie_flags_logout_and_throttling(tmp_path: Path) -> None:
+    client, settings = _make_auth_client(tmp_path)
+
+    # Unauthenticated request rejected
+    assert client.get("/api/v1/dashboard/summary").status_code == 401
+    assert client.get("/api/v1/auth/me").status_code == 401
+
+    # 5 failed logins trigger 429 throttling
+    for _ in range(settings.login_rate_limit_attempts):
+        bad = client.post(
+            "/api/v1/auth/login",
+            json={"email": "priya.sharma@medisync.demo", "password": "wrong"},
+        )
+        assert bad.status_code == 401
+
+    throttled = client.post(
+        "/api/v1/auth/login",
+        json={"email": "priya.sharma@medisync.demo", "password": "wrong"},
+    )
+    assert throttled.status_code == 429
+
+    # Reset throttle and verify valid login + HttpOnly SameSite=Lax cookie
+    reset_login_throttle()
+    ok = client.post(
+        "/api/v1/auth/login",
+        json={"email": "priya.sharma@medisync.demo", "password": settings.demo_password},
+    )
+    assert ok.status_code == 200
+    assert ok.json()["role"] == "NETWORK_ADMIN"
+
+    set_cookie = ok.headers.get("set-cookie", "").lower()
+    assert "httponly" in set_cookie
+    assert "samesite=lax" in set_cookie
+    assert settings.auth_cookie_name in set_cookie
+
+    me_resp = client.get("/api/v1/auth/me")
+    assert me_resp.status_code == 200
+    assert me_resp.json()["email"] == "priya.sharma@medisync.demo"
+
+    out = client.post("/api/v1/auth/logout")
+    assert out.status_code == 200
+    assert client.get("/api/v1/auth/me").status_code == 401
+
+
+def test_role_enforcement_on_transfer_approve_and_audit_logs(tmp_path: Path) -> None:
+    client, settings = _make_auth_client(tmp_path)
+
+    # Login as Pharmacist (Anita Singh): can read & simulate, CANNOT approve or read audit logs
+    assert (
+        client.post(
+            "/api/v1/auth/login",
+            json={"email": "anita.singh@medisync.demo", "password": settings.demo_password},
+        ).status_code
+        == 200
+    )
+    transfers = client.get("/api/v1/transfers").json()["items"]
+    med_x_trf = next(
+        t
+        for t in transfers
+        if t["medicine_id"] == "MED-X" and t["to_facility_id"] == "FAC-A"
+    )
+    other_trf = next(
+        (
+            t
+            for t in transfers
+            if t["from_facility_id"] != "FAC-A" and t["to_facility_id"] != "FAC-A"
+        ),
+        None,
+    )
+
+    assert client.post(f"/api/v1/transfers/{med_x_trf['id']}/approve").status_code == 403
+    assert client.get("/api/v1/audit-logs").status_code == 403
+
+    # Facility Manager (FAC-A): blocked on unrelated facility, allowed on FAC-A
+    assert (
+        client.post(
+            "/api/v1/auth/login",
+            json={"email": "rahul.verma@medisync.demo", "password": settings.demo_password},
+        ).status_code
+        == 200
+    )
+    if other_trf is not None:
+        assert client.post(f"/api/v1/transfers/{other_trf['id']}/approve").status_code == 403
+
+    ok_approve = client.post(f"/api/v1/transfers/{med_x_trf['id']}/approve")
+    assert ok_approve.status_code == 200
+    assert "FACILITY_MANAGER" in ok_approve.json()["proposal"]["decided_by"]
+
+    # Admin can view audit logs containing actor and role
+    assert (
+        client.post(
+            "/api/v1/auth/login",
+            json={"email": "priya.sharma@medisync.demo", "password": settings.demo_password},
+        ).status_code
+        == 200
+    )
+    logs = client.get("/api/v1/audit-logs")
+    assert logs.status_code == 200
+    assert logs.json()[0]["actor"] == "Rahul Verma"
+    assert logs.json()[0]["actor_role"] == "FACILITY_MANAGER"

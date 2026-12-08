@@ -1,0 +1,203 @@
+@import "./styles/theme.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  body {
+    background-color: var(--ms-canvas);
+    color: var(--ms-ink);
+    font-family: 'Manrope Variable', system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    font-weight: 700;
+    color: var(--ms-ink);
+  }
+
+  h4 {
+    font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+    font-weight: 700;
+    color: var(--ms-ink);
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    min-height: 2.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    border-radius: 14px;
+  }
+}
+
+.tabular-nums {
+  font-family: 'Plus Jakarta Sans Variable', 'Manrope Variable', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Allowed subtle gradients on hero panel and bottom banner only */
+.bg-hero-mint {
+  background: linear-gradient(145deg, var(--ms-surface) 0%, var(--ms-mint-soft) 100%);
+}
+
+.bg-banner-forest {
+  background: linear-gradient(135deg, var(--ms-forest) 0%, var(--ms-forest-light) 100%);
+}
+
+/* Orchestrated Overview load motion (<= 700ms once per session) */
+@keyframes ms-capsule-enter {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ms-chip-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ms-capsule-animate {
+  animation: ms-capsule-enter 320ms ease-out both;
+}
+
+.ms-chip-animate {
+  animation: ms-chip-enter 420ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-capsule-animate,
+  .ms-chip-animate {
+    animation: none !important;
+  }
+}
+
+/* Leaflet map muted-green styling */
+.leaflet-container {
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--ms-ink);
+  background-color: var(--ms-surface);
+}
+
+.leaflet-container .leaflet-tile-pane {
+  filter: grayscale(0.75) sepia(0.18) hue-rotate(85deg) brightness(1.02) contrast(0.95);
+}
+
+.leaflet-container.ms-map-offline {
+  background-color: var(--ms-canvas);
+  background-image: radial-gradient(var(--ms-line) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.leaflet-container.ms-map-offline .leaflet-tile-pane {
+  opacity: 0;
+}
+
+.leaflet-container .leaflet-control-attribution {
+  background-color: var(--ms-surface) !important;
+  color: var(--ms-ink) !important;
+  font-size: 0.875rem !important;
+  padding: 2px 8px !important;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--ms-forest-text) !important;
+}
+
+.leaflet-container .leaflet-bar a {
+  background-color: var(--ms-surface);
+  color: var(--ms-ink);
+  border-color: var(--ms-line);
+  min-width: 40px;
+  min-height: 40px;
+  line-height: 40px;
+  font-size: 1rem;
+}
+
+.leaflet-container .leaflet-popup-content-wrapper,
+.leaflet-container .leaflet-popup-tip {
+  background-color: var(--ms-surface);
+  color: var(--ms-ink);
+  border: 1px solid var(--ms-line);
+  box-shadow: var(--ms-shadow-float);
+}
+
+.leaflet-container .leaflet-popup-content {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.ms-marker-reset {
+  background: transparent;
+  border: none;
+}
+
+.ms-marker-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  line-height: 1;
+  transition: transform 150ms ease-out;
+}
+
+.ms-leaflet-tooltip {
+  background-color: var(--ms-surface) !important;
+  color: var(--ms-ink) !important;
+  border: 1px solid var(--ms-line) !important;
+  border-radius: 16px !important;
+  padding: 4px 10px !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  box-shadow: var(--ms-shadow-float) !important;
+  max-width: 190px !important;
+  white-space: normal !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+}
+
+.ms-line-pill {
+  border-radius: 9999px !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+}
+
+.ms-ring-label {
+  background-color: var(--ms-surface) !important;
+  border: 1px solid var(--ms-line) !important;
+  border-radius: 9999px !important;
+  padding: 1px 8px !important;
+  color: var(--ms-muted) !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}

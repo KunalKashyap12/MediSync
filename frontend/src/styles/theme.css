@@ -1,0 +1,38 @@
+:root {
+  color-scheme: light;
+
+  --ms-canvas: #F7FAF6;
+  --ms-surface: #FFFFFF;
+  --ms-line: #E2ECE0;
+  --ms-ink: #111C14;
+  --ms-muted: #526356;
+
+  --ms-forest: #1E6B16;
+  --ms-forest-hover: #165210;
+  --ms-forest-light: #2E7D1B;
+  --ms-on-forest: #FFFFFF;
+  --ms-forest-text: #25731B;
+
+  --ms-lime: #C7F26B;
+  --ms-lime-hover: #B7E852;
+
+  --ms-mint-soft: #E9F7E4;
+  --ms-sky-soft: #EBF5EE;
+  --ms-peach-soft: #F3F8E6;
+  --ms-lime-soft: #EFFBE0;
+
+  --ms-critical-text: #B42318;
+  --ms-critical-bg: #FEF3F2;
+
+  --ms-high-text: #B54708;
+  --ms-high-bg: #FFF4E5;
+
+  --ms-watch-text: #1D5F8A;
+  --ms-watch-bg: #E8F2F7;
+
+  --ms-safe-text: #1E6B16;
+  --ms-safe-bg: #E9F7E4;
+
+  --ms-shadow-float: 0 8px 30px rgba(30, 107, 22, 0.08);
+  --ms-backdrop: rgba(17, 28, 20, 0.28);
+}

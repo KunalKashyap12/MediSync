@@ -1,0 +1,8 @@
+# MediSync Assumptions
+
+1. **Simulated Scope**: All facility profiles (7 facilities), medicine catalog (40 essential & standard generics across 8 categories), consumption series, batch lots, unit costs, and lead times are synthetic (`SIMULATED`).
+2. **Canonical Demo Mapping**: Facility A/B/C correspond to `FAC-A` (Metro General Hospital), `FAC-B` (Northside Clinic), and `FAC-C` (Eastgate PHC). Medicine X/Y/Z correspond to `MED-X` (Amoxicillin 500mg), `MED-Y` (Paracetamol 500mg), and `MED-Z` (Insulin Glargine 100U/mL), retaining exact canonical quantities (X: 5/100/20, Y: 80/10/15, Z: 20/15/120) and Amoxicillin (`MED-X`) stockout at Facility A in 4 days.
+3. **Cold-Chain Constraint**: Cold-chain medicines (`cold_chain=True`) may only be transferred between facilities flagged `cold_chain_capable=True` in the facility seed (`FAC-F` is ambient-only).
+4. **Optimization & Reconciliation**: SciPy `linprog` (HiGHS) solves integer MILP redistribution; `compute_waste_reconciliation` derives both `expiring_value_total` and `projected_waste_avoided_value` from the same batch-level evaluations so avoided waste never exceeds at-risk expiring value.
+5. **Auth & Runtime Settings**: Demo authentication uses bcrypt-hashed seeded `@medisync.demo` accounts, `HttpOnly` `SameSite=Lax` JWT cookies, and IP login throttling (`5` failures/`60s`). `SettingsService` merges `config.py` defaults with DB overrides so all services share one source of truth.
+6. **LLM Grounding Validation**: When `GEMINI_API_KEY` is provided and AI explanations are enabled in Settings, Gemini rephrases the structured `facts` JSON; every numeric token is verified against `facts` JSON, falling back to deterministic templates on any mismatch or error.

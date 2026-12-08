@@ -1,0 +1,3360 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MediSync AI Supply Intelligence",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Check Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "description": "Authenticate demo user and issue an HttpOnly SameSite=Lax JWT cookie.",
+        "operationId": "login_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "description": "Clear the session cookie.",
+        "operationId": "logout_api_v1_auth_logout_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Logout Api V1 Auth Logout Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Me",
+        "description": "Return the currently authenticated user.",
+        "operationId": "me_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/demo-accounts": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "List Demo Accounts",
+        "description": "Return seeded demo accounts for one-click fill on the Login page.",
+        "operationId": "list_demo_accounts_api_v1_auth_demo_accounts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DemoAccountOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Demo Accounts Api V1 Auth Demo Accounts Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard/summary": {
+      "get": {
+        "summary": "Get Dashboard Summary",
+        "description": "Return network KPIs, risk heatmap, and top stockout/expiry alerts.",
+        "operationId": "get_dashboard_summary_api_v1_dashboard_summary_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardSummaryOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/stockouts": {
+      "get": {
+        "summary": "List Stockout Alerts",
+        "description": "List predicted stockout alerts with filtering and pagination.",
+        "operationId": "list_stockout_alerts_api_v1_alerts_stockouts_get",
+        "parameters": [
+          {
+            "name": "risk_level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RiskLevel"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Risk Level"
+            }
+          },
+          {
+            "name": "facility_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Facility Id"
+            }
+          },
+          {
+            "name": "medicine_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Medicine Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedStockoutAlerts"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/expiry": {
+      "get": {
+        "summary": "List Expiry Alerts",
+        "description": "List batch-level expiry risks ranked by estimated value saved.",
+        "operationId": "list_expiry_alerts_api_v1_alerts_expiry_get",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Facility Id"
+            }
+          },
+          {
+            "name": "medicine_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Medicine Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedExpiryAlerts"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory": {
+      "get": {
+        "summary": "List Inventory",
+        "description": "List facility-medicine inventory balances with underlying FEFO batches.",
+        "operationId": "list_inventory_api_v1_inventory_get",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Facility Id"
+            }
+          },
+          {
+            "name": "medicine_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Medicine Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedInventory"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forecast/{facility_id}/{medicine_id}": {
+      "get": {
+        "summary": "Get Facility Medicine Forecast",
+        "description": "Return 90-day history, horizon forecast with intervals, and FEFO batches.",
+        "operationId": "get_facility_medicine_forecast_api_v1_forecast__facility_id___medicine_id__get",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Facility Id"
+            }
+          },
+          {
+            "name": "medicine_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Medicine Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transfers": {
+      "get": {
+        "summary": "List Transfers",
+        "description": "List redistribution transfer proposals.",
+        "operationId": "list_transfers_api_v1_transfers_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TransferStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedTransfers"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Propose Transfer",
+        "description": "Create a pending transfer proposal from an eligible nearby source.",
+        "operationId": "propose_transfer_api_v1_transfers_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransferProposalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferProposalOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transfers/nearby": {
+      "get": {
+        "summary": "List Nearby Transfer Sources",
+        "description": "List all other facilities stocking a medicine, ranked by eligibility and distance.",
+        "operationId": "list_nearby_transfer_sources_api_v1_transfers_nearby_get",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Facility Id"
+            }
+          },
+          {
+            "name": "medicine_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Medicine Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbySourcesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transfers/generate": {
+      "post": {
+        "summary": "Generate Transfers",
+        "description": "Re-solve min-cost redistribution optimization and persist fresh pending proposals.",
+        "operationId": "generate_transfers_api_v1_transfers_generate_post",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedTransfers"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transfers/{transfer_id}/approve": {
+      "post": {
+        "summary": "Approve Transfer",
+        "description": "Approve a pending transfer proposal, updating simulated inventory and audit log.",
+        "operationId": "approve_transfer_api_v1_transfers__transfer_id__approve_post",
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Transfer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/TransferDecisionRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferDecisionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transfers/{transfer_id}/reject": {
+      "post": {
+        "summary": "Reject Transfer",
+        "description": "Reject a pending transfer proposal and record an audit log entry.",
+        "operationId": "reject_transfer_api_v1_transfers__transfer_id__reject_post",
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Transfer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/TransferDecisionRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferDecisionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/procurement": {
+      "get": {
+        "summary": "List Procurement",
+        "description": "List netted procurement recommendations after accounting for redistribution inflows.",
+        "operationId": "list_procurement_api_v1_procurement_get",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Facility Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedProcurement"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/explain/{alert_id}": {
+      "get": {
+        "summary": "Get Explanation",
+        "description": "Return structured facts JSON and validated explanation for an alert or transfer.",
+        "operationId": "get_explanation_api_v1_explain__alert_id__get",
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplanationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/simulate": {
+      "post": {
+        "summary": "Run Simulation",
+        "description": "Inject or reset a simulated demand spike or supplier delay and recompute network.",
+        "operationId": "run_simulation_api_v1_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardSummaryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "summary": "Get Runtime Settings",
+        "description": "Return merged runtime settings and defaults.",
+        "operationId": "get_runtime_settings_api_v1_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/thresholds": {
+      "put": {
+        "summary": "Update Threshold Settings",
+        "description": "Update operational thresholds and recompute network (NETWORK_ADMIN only).",
+        "operationId": "update_threshold_settings_api_v1_settings_thresholds_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThresholdSettingsValues"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/thresholds/reset": {
+      "post": {
+        "summary": "Reset Threshold Settings",
+        "description": "Reset thresholds to config.py defaults and recompute (NETWORK_ADMIN only).",
+        "operationId": "reset_threshold_settings_api_v1_settings_thresholds_reset_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/general": {
+      "put": {
+        "summary": "Update General Settings",
+        "description": "Update backend currency symbol and AI explanation toggle (NETWORK_ADMIN only).",
+        "operationId": "update_general_settings_api_v1_settings_general_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneralSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/data/reseed": {
+      "post": {
+        "summary": "Reseed Simulated Data",
+        "description": "Re-seed simulated database and recompute network (NETWORK_ADMIN only).",
+        "operationId": "reseed_simulated_data_api_v1_data_reseed_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit-logs": {
+      "get": {
+        "summary": "Get Audit Logs",
+        "description": "List human-in-the-loop audit log entries (NETWORK_ADMIN only).",
+        "operationId": "get_audit_logs_api_v1_audit_logs_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditLogOut"
+                  },
+                  "title": "Response Get Audit Logs Api V1 Audit Logs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuditLogOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "entity_type": {
+            "type": "string",
+            "title": "Entity Type"
+          },
+          "entity_id": {
+            "type": "string",
+            "title": "Entity Id"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "actor_role": {
+            "type": "string",
+            "title": "Actor Role"
+          },
+          "details_json": {
+            "type": "string",
+            "title": "Details Json"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "entity_type",
+          "entity_id",
+          "action",
+          "actor",
+          "actor_role",
+          "details_json",
+          "created_at"
+        ],
+        "title": "AuditLogOut",
+        "description": "Audit trail entry for human-in-the-loop decisions and config changes."
+      },
+      "BatchOut": {
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "title": "Batch Id"
+          },
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "medicine_id": {
+            "type": "string",
+            "title": "Medicine Id"
+          },
+          "qty": {
+            "type": "integer",
+            "title": "Qty"
+          },
+          "expiry_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry Date"
+          },
+          "unit_cost": {
+            "type": "number",
+            "title": "Unit Cost"
+          },
+          "days_to_expiry": {
+            "type": "integer",
+            "title": "Days To Expiry"
+          },
+          "is_expired": {
+            "type": "boolean",
+            "title": "Is Expired"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "batch_id",
+          "facility_id",
+          "medicine_id",
+          "qty",
+          "expiry_date",
+          "unit_cost",
+          "days_to_expiry",
+          "is_expired"
+        ],
+        "title": "BatchOut",
+        "description": "Inventory batch lot record."
+      },
+      "CreateTransferProposalRequest": {
+        "properties": {
+          "from_facility_id": {
+            "type": "string",
+            "title": "From Facility Id"
+          },
+          "to_facility_id": {
+            "type": "string",
+            "title": "To Facility Id"
+          },
+          "medicine_id": {
+            "type": "string",
+            "title": "Medicine Id"
+          },
+          "qty": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from_facility_id",
+          "to_facility_id",
+          "medicine_id"
+        ],
+        "title": "CreateTransferProposalRequest",
+        "description": "Request payload to create a human-reviewed transfer proposal from a candidate source."
+      },
+      "DashboardSummaryOut": {
+        "properties": {
+          "at_risk_medicines_count": {
+            "type": "integer",
+            "title": "At Risk Medicines Count"
+          },
+          "critical_alerts_count": {
+            "type": "integer",
+            "title": "Critical Alerts Count"
+          },
+          "expiring_value_total": {
+            "type": "number",
+            "title": "Expiring Value Total"
+          },
+          "proposed_transfers_count": {
+            "type": "integer",
+            "title": "Proposed Transfers Count"
+          },
+          "pending_transfers_count": {
+            "type": "integer",
+            "title": "Pending Transfers Count"
+          },
+          "shortages_covered_by_transfers_count": {
+            "type": "integer",
+            "title": "Shortages Covered By Transfers Count",
+            "default": 0
+          },
+          "projected_waste_avoided_value": {
+            "type": "number",
+            "title": "Projected Waste Avoided Value"
+          },
+          "projected_waste_avoided_units": {
+            "type": "integer",
+            "title": "Projected Waste Avoided Units"
+          },
+          "avg_backtest_mape": {
+            "type": "number",
+            "title": "Avg Backtest Mape"
+          },
+          "currency_symbol": {
+            "type": "string",
+            "title": "Currency Symbol",
+            "default": "\u20b9"
+          },
+          "facilities": {
+            "items": {
+              "$ref": "#/components/schemas/FacilityOut"
+            },
+            "type": "array",
+            "title": "Facilities"
+          },
+          "medicines": {
+            "items": {
+              "$ref": "#/components/schemas/MedicineOut"
+            },
+            "type": "array",
+            "title": "Medicines"
+          },
+          "heatmap": {
+            "items": {
+              "$ref": "#/components/schemas/HeatmapCell"
+            },
+            "type": "array",
+            "title": "Heatmap"
+          },
+          "top_stockout_alerts": {
+            "items": {
+              "$ref": "#/components/schemas/StockoutAlertOut"
+            },
+            "type": "array",
+            "title": "Top Stockout Alerts"
+          },
+          "top_expiry_alerts": {
+            "items": {
+              "$ref": "#/components/schemas/ExpiryAlertOut"
+            },
+            "type": "array",
+            "title": "Top Expiry Alerts"
+          },
+          "active_simulation": {
+            "$ref": "#/components/schemas/SimulationStateOut"
+          },
+          "simulation_comparison": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SimulationComparisonOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "at_risk_medicines_count",
+          "critical_alerts_count",
+          "expiring_value_total",
+          "proposed_transfers_count",
+          "pending_transfers_count",
+          "projected_waste_avoided_value",
+          "projected_waste_avoided_units",
+          "avg_backtest_mape",
+          "facilities",
+          "medicines",
+          "heatmap",
+          "top_stockout_alerts",
+          "top_expiry_alerts",
+          "active_simulation"
+        ],
+        "title": "DashboardSummaryOut",
+        "description": "Top-level network dashboard KPIs, heatmap, and priority alerts."
+      },
+      "DemoAccountOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "facility_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facility Id"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "role",
+          "password"
+        ],
+        "title": "DemoAccountOut",
+        "description": "Demo account entry for one-click fill in Login UI."
+      },
+      "DonorExclusionReason": {
+        "type": "string",
+        "enum": [
+          "NO_SURPLUS",
+          "COLD_CHAIN_UNSUPPORTED",
+          "EXPIRY_INFEASIBLE",
+          "BEYOND_MAX_DISTANCE",
+          "INSUFFICIENT_CAPACITY"
+        ],
+        "title": "DonorExclusionReason",
+        "description": "Reasons why a candidate facility cannot supply a medicine transfer."
+      },
+      "ExpiryAction": {
+        "type": "string",
+        "enum": [
+          "TRANSFER",
+          "DISCOUNT_USE_FIRST",
+          "RETURN_TO_SUPPLIER",
+          "WRITE_OFF"
+        ],
+        "title": "ExpiryAction",
+        "description": "Recommended mitigation actions for expiring batches."
+      },
+      "ExpiryAlertOut": {
+        "properties": {
+          "alert_id": {
+            "type": "string",
+            "title": "Alert Id"
+          },
+          "batch_id": {
+            "type": "string",
+            "title": "Batch Id"
+          },
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "facility_name": {
+            "type": "string",
+            "title": "Facility Name"
+          },
+          "medicine_id": {
+            "type": "string",
+            "title": "Medicine Id"
+          },
+          "medicine_name": {
+            "type": "string",
+            "title": "Medicine Name"
+          },
+          "qty": {
+            "type": "integer",
+            "title": "Qty"
+          },
+          "unit_cost": {
+            "type": "number",
+            "title": "Unit Cost"
+          },
+          "expiry_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Expiry Date"
+          },
+          "days_to_expiry": {
+            "type": "integer",
+            "title": "Days To Expiry"
+          },
+          "projected_consumption_before_expiry": {
+            "type": "number",
+            "title": "Projected Consumption Before Expiry"
+          },
+          "at_risk_qty": {
+            "type": "integer",
+            "title": "At Risk Qty"
+          },
+          "at_risk_value": {
+            "type": "number",
+            "title": "At Risk Value"
+          },
+          "recommended_action": {
+            "$ref": "#/components/schemas/ExpiryAction"
+          },
+          "value_saved_est": {
+            "type": "number",
+            "title": "Value Saved Est"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "alert_id",
+          "batch_id",
+          "facility_id",
+          "facility_name",
+          "medicine_id",
+          "medicine_name",
+          "qty",
+          "unit_cost",
+          "expiry_date",
+          "days_to_expiry",
+          "projected_consumption_before_expiry",
+          "at_risk_qty",
+          "at_risk_value",
+          "recommended_action",
+          "value_saved_est"
+        ],
+        "title": "ExpiryAlertOut",
+        "description": "Batch-level expiry risk intelligence item."
+      },
+      "ExplanationFacts": {
+        "properties": {
+          "alert_id": {
+            "type": "string",
+            "title": "Alert Id"
+          },
+          "alert_type": {
+            "type": "string",
+            "enum": [
+              "STOCKOUT",
+              "EXPIRY",
+              "TRANSFER"
+            ],
+            "title": "Alert Type"
+          },
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "facility_name": {
+            "type": "string",
+            "title": "Facility Name"
+          },
+          "medicine_id": {
+            "type": "string",
+            "title": "Medicine Id"
+          },
+          "medicine_name": {
+            "type": "string",
+            "title": "Medicine Name"
+          },
+          "cause_drivers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cause Drivers"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Metrics"
+          },
+          "affected_facilities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Affected Facilities"
+          },
+          "recommended_action": {
+            "type": "string",
+            "title": "Recommended Action"
+          },
+          "alternatives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alternatives"
+          },
+          "expected_impact": {
+            "type": "string",
+            "title": "Expected Impact"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alert_id",
+          "alert_type",
+          "facility_id",
+          "facility_name",
+          "medicine_id",
+          "medicine_name",
+          "cause_drivers",
+          "metrics",
+          "affected_facilities",
+          "recommended_action",
+          "alternatives",
+          "expected_impact"
+        ],
+        "title": "ExplanationFacts",
+        "description": "Structured deterministic facts backing every explanation."
+      },
+      "ExplanationOut": {
+        "properties": {
+          "alert_id": {
+            "type": "string",
+            "title": "Alert Id"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/ExplanationFacts"
+          },
+          "explanation_text": {
+            "type": "string",
+            "title": "Explanation Text"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "template",
+              "gemini"
+            ],
+            "title": "Source"
+          },
+          "validated": {
+            "type": "boolean",
+            "title": "Validated"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "alert_id",
+          "facts",
+          "explanation_text",
+          "source",
+          "validated"
+        ],
+        "title": "ExplanationOut",
+        "description": "Grounded explanation paired with its source facts JSON."
+      },
+      "FacilityOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "facility_type": {
+            "type": "string",
+            "title": "Facility Type"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          },
+          "storage_capacity": {
+            "type": "integer",
+            "title": "Storage Capacity"
+          },
+          "cold_chain_capable": {
+            "type": "boolean",
+            "title": "Cold Chain Capable",
+            "default": true
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "facility_type",
+          "lat",
+          "lon",
+          "storage_capacity"
+        ],
+        "title": "FacilityOut",
+        "description": "Healthcare facility node metadata."
+      },
+      "ForecastDetailOut": {
+        "properties": {
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "facility_name": {
+            "type": "string",
+            "title": "Facility Name"
+          },
+          "medicine_id": {
+            "type": "string",
+            "title": "Medicine Id"
+          },
+          "medicine_name": {
+            "type": "string",
+            "title": "Medicine Name"
+          },
+          "model_used": {
+            "$ref": "#/components/schemas/ForecastModelType"
+          },
+          "mape": {
+            "type": "number",
+            "title": "Mape"
+          },
+          "avg_daily_demand": {
+            "type": "number",
+            "title": "Avg Daily Demand"
+          },
+          "on_hand_usable": {
+            "type": "integer",
+            "title": "On Hand Usable"
+          },
+          "expired_qty": {
+            "type": "integer",
+            "title": "Expired Qty"
+          },
+          "days_of_cover": {
+            "type": "number",
+            "title": "Days Of Cover"
+          },
+          "stockout_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stockout Date"
+          },
+          "risk_level": {
+            "$ref": "#/components/schemas/RiskLevel"
+          },
+          "lead_time_days": {
+            "type": "integer",
+            "title": "Lead Time Days"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryPoint"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "forecast": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastPoint"
+            },
+            "type": "array",
+            "title": "Forecast"
+          },
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/BatchOut"
+            },
+            "type": "array",
+            "title": "Batches"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "facility_id",
+          "facility_name",
+          "medicine_id",
+          "medicine_name",
+          "model_used",
+          "mape",
+          "avg_daily_demand",
+          "on_hand_usable",
+          "expired_qty",
+          "days_of_cover",
+          "stockout_date",
+          "risk_level",
+          "lead_time_days",
+          "history",
+          "forecast",
+          "batches"
+        ],
+        "title": "ForecastDetailOut",
+        "description": "Detailed demand forecast, stock trajectory, and batch outlook."
+      },
+      "ForecastModelType": {
+        "type": "string",
+        "enum": [
+          "HOLT_WINTERS",
+          "MOVING_AVERAGE"
+        ],
+        "title": "ForecastModelType",
+        "description": "Forecasting model selected for a series."
+      },
+      "ForecastPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "predicted": {
+            "type": "number",
+            "title": "Predicted"
+          },
+          "lower": {
+            "type": "number",
+            "title": "Lower"
+          },
+          "upper": {
+            "type": "number",
+            "title": "Upper"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "predicted",
+          "lower",
+          "upper"
+        ],
+        "title": "ForecastPoint",
+        "description": "Forecasted daily consumption with prediction interval."
+      },
+      "GeneralSettingsUpdate": {
+        "properties": {
+          "currency_symbol": {
+            "type": "string",
+            "maxLength": 4,
+            "minLength": 1,
+            "title": "Currency Symbol",
+            "default": "\u20b9"
+          },
+          "ai_explanations_enabled": {
+            "type": "boolean",
+            "title": "Ai Explanations Enabled",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "GeneralSettingsUpdate",
+        "description": "General application display and AI settings."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HeatmapCell": {
+        "properties": {
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "facility_name": {
+            "type": "string",
+            "title": "Facility Name"
+          },
+          "medicine_id": {
+            "type": "string",
+            "title": "Medicine Id"
+          },
+          "medicine_name": {
+            "type": "string",
+            "title": "Medicine Name"
+          },
+          "days_of_cover": {
+            "type": "number",
+            "title": "Days Of Cover"
+          },
+          "risk_level": {
+            "$ref": "#/components/schemas/RiskLevel"
+          },
+          "usable_stock": {
+            "type": "integer",
+            "title": "Usable Stock"
+          },
+          "stocked": {
+            "type": "boolean",
+            "title": "Stocked",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "facility_id",
+          "facility_name",
+          "medicine_id",
+          "medicine_name",
+          "days_of_cover",
+          "risk_level",
+          "usable_stock"
+        ],
+        "title": "HeatmapCell",
+        "description": "Facility x Medicine risk matrix cell."
+      },
+      "HistoryPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "qty": {
+            "type": "number",
+            "title": "Qty"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "qty"
+        ],
+        "title": "HistoryPoint",
+        "description": "Historical daily consumption observation."
+      },
+      "InventoryRowOut": {
+        "properties": {
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "facility_name": {
+            "type": "string",
+            "title": "Facility Name"
+          },
+          "medicine_id": {
+            "type": "string",
+            "title": "Medicine Id"
+          },
+          "medicine_name": {
+            "type": "string",
+            "title": "Medicine Name"
+          },
+          "usable_qty": {
+            "type": "integer",
+            "title": "Usable Qty"
+          },
+          "expired_qty": {
+            "type": "integer",
+            "title": "Expired Qty"
+          },
+          "expiring_soon_qty": {
+            "type": "integer",
+            "title": "Expiring Soon Qty"
+          },
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/BatchOut"
+            },
+            "type": "array",
+            "title": "Batches"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "facility_id",
+          "facility_name",
+          "medicine_id",
+          "medicine_name",
+          "usable_qty",
+          "expired_qty",
+          "expiring_soon_qty",
+          "batches"
+        ],
+        "title": "InventoryRowOut",
+        "description": "Aggregated facility-medicine inventory with underlying FEFO batches."
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest",
+        "description": "Email + password login payload."
+      },
+      "MedicineOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "generic_name": {
+            "type": "string",
+            "title": "Generic Name"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "form": {
+            "type": "string",
+            "title": "Form"
+          },
+          "strength": {
+            "type": "string",
+            "title": "Strength"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "pack_size": {
+            "type": "integer",
+            "title": "Pack Size"
+          },
+          "unit_cost": {
+            "type": "number",
+            "title": "Unit Cost"
+          },
+          "shelf_life_days": {
+            "type": "integer",
+            "title": "Shelf Life Days"
+          },
+          "lead_time_days": {
+            "type": "integer",
+            "title": "Lead Time Days"
+          },
+          "cold_chain": {
+            "type": "boolean",
+            "title": "Cold Chain"
+          },
+          "criticality": {
+            "type": "string",
+            "enum": [
+              "essential",
+              "standard"
+            ],
+            "title": "Criticality"
+          },
+          "is_critical": {
+            "type": "boolean",
+            "title": "Is Critical"
+          },
+          "demo_tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demo Tag"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "generic_name",
+          "category",
+          "form",
+          "strength",
+          "unit",
+          "pack_size",
+          "unit_cost",
+          "shelf_life_days",
+          "lead_time_days",
+          "cold_chain",
+          "criticality",
+          "is_critical"
+        ],
+        "title": "MedicineOut",
+        "description": "Essential medicine catalog entry."
+      },
+      "NearbySourceCandidateOut": {
+        "properties": {
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          },
+          "distance_km": {
+            "type": "number",
+            "title": "Distance Km"
+          },
+          "est_travel_min": {
+            "type": "number",
+            "title": "Est Travel Min"
+          },
+          "surplus_qty": {
+            "type": "integer",
+            "title": "Surplus Qty"
+          },
+          "nearest_usable_expiry": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nearest Usable Expiry"
+          },
+          "cold_chain_ok": {
+            "type": "boolean",
+            "title": "Cold Chain Ok"
+          },
+          "eligible": {
+            "type": "boolean",
+            "title": "Eligible"
+          },
+          "exclusion_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DonorExclusionReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_recommended": {
+            "type": "boolean",
+            "title": "Is Recommended"
+          },
+          "recommended_transfer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Transfer Id"
+          },
+          "recommended_qty": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Qty"
+          },
+          "feasible_transfer_qty": {
+            "type": "integer",
+            "title": "Feasible Transfer Qty",
+            "default": 0
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "facility_id",
+          "name",
+          "lat",
+          "lon",
+          "distance_km",
+          "est_travel_min",
+          "surplus_qty",
+          "cold_chain_ok",
+          "eligible",
+          "is_recommended"
+        ],
+        "title": "NearbySourceCandidateOut",
+        "description": "Candidate donor facility evaluated for supplying a medicine to a target receiver."
+      },
+      "NearbySourcesResponse": {
+        "properties": {
+          "receiver_facility_id": {
+            "type": "string",
+            "title": "Receiver Facility Id"
+          },
+          "receiver_name": {
+            "type": "string",
+            "title": "Receiver Name"
+          },
+          "medicine_id": {
+            "type": "string",
+            "title": "Medicine Id"
+          },
+          "medicine_name": {
+            "type": "string",
+            "title": "Medicine Name"
+          },
+          "distance_rings_km": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Distance Rings Km"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/NearbySourceCandidateOut"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "receiver_facility_id",
+          "receiver_name",
+          "medicine_id",
+          "medicine_name",
+          "distance_rings_km",
+          "candidates"
+        ],
+        "title": "NearbySourcesResponse",
+        "description": "All candidate donor stockists ranked for a target receiver and medicine."
+      },
+      "PaginatedExpiryAlerts": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExpiryAlertOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "PaginatedExpiryAlerts"
+      },
+      "PaginatedInventory": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryRowOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "PaginatedInventory"
+      },
+      "PaginatedProcurement": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProcurementRecommendationOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "PaginatedProcurement"
+      },
+      "PaginatedStockoutAlerts": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StockoutAlertOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "PaginatedStockoutAlerts"
+      },
+      "PaginatedTransfers": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TransferProposalOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "PaginatedTransfers"
+      },
+      "ProcurementRecommendationOut": {
+        "properties": {
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "facility_name": {
+            "type": "string",
+            "title": "Facility Name"
+          },
+          "medicine_id": {
+            "type": "string",
+            "title": "Medicine Id"
+          },
+          "medicine_name": {
+            "type": "string",
+            "title": "Medicine Name"
+          },
+          "on_hand_usable": {
+            "type": "integer",
+            "title": "On Hand Usable"
+          },
+          "in_transit_qty": {
+            "type": "integer",
+            "title": "In Transit Qty"
+          },
+          "redistribution_inflow_qty": {
+            "type": "integer",
+            "title": "Redistribution Inflow Qty"
+          },
+          "forecast_demand_window": {
+            "type": "number",
+            "title": "Forecast Demand Window"
+          },
+          "safety_stock_units": {
+            "type": "number",
+            "title": "Safety Stock Units"
+          },
+          "recommended_qty": {
+            "type": "integer",
+            "title": "Recommended Qty"
+          },
+          "pack_size": {
+            "type": "integer",
+            "title": "Pack Size"
+          },
+          "estimated_cost": {
+            "type": "number",
+            "title": "Estimated Cost"
+          },
+          "lead_time_days": {
+            "type": "integer",
+            "title": "Lead Time Days"
+          },
+          "days_of_cover": {
+            "type": "number",
+            "title": "Days Of Cover"
+          },
+          "urgency": {
+            "$ref": "#/components/schemas/ProcurementUrgency"
+          },
+          "covered_by_redistribution": {
+            "type": "boolean",
+            "title": "Covered By Redistribution"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "facility_id",
+          "facility_name",
+          "medicine_id",
+          "medicine_name",
+          "on_hand_usable",
+          "in_transit_qty",
+          "redistribution_inflow_qty",
+          "forecast_demand_window",
+          "safety_stock_units",
+          "recommended_qty",
+          "pack_size",
+          "estimated_cost",
+          "lead_time_days",
+          "days_of_cover",
+          "urgency",
+          "covered_by_redistribution"
+        ],
+        "title": "ProcurementRecommendationOut",
+        "description": "Netted supplier procurement plan row."
+      },
+      "ProcurementUrgency": {
+        "type": "string",
+        "enum": [
+          "IMMEDIATE",
+          "SOON",
+          "ROUTINE"
+        ],
+        "title": "ProcurementUrgency",
+        "description": "Urgency classification for supplier purchase orders."
+      },
+      "RiskLevel": {
+        "type": "string",
+        "enum": [
+          "CRITICAL",
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ],
+        "title": "RiskLevel",
+        "description": "Stockout risk classification tiers."
+      },
+      "SettingsOut": {
+        "properties": {
+          "currency_symbol": {
+            "type": "string",
+            "title": "Currency Symbol"
+          },
+          "ai_explanations_enabled": {
+            "type": "boolean",
+            "title": "Ai Explanations Enabled"
+          },
+          "gemini_configured": {
+            "type": "boolean",
+            "title": "Gemini Configured"
+          },
+          "thresholds": {
+            "$ref": "#/components/schemas/ThresholdSettingsValues"
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/ThresholdSettingsValues"
+          },
+          "seed_version": {
+            "type": "string",
+            "title": "Seed Version"
+          },
+          "last_recompute_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Recompute At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "currency_symbol",
+          "ai_explanations_enabled",
+          "gemini_configured",
+          "thresholds",
+          "defaults",
+          "seed_version"
+        ],
+        "title": "SettingsOut",
+        "description": "Merged settings view exposed to the frontend Settings page."
+      },
+      "SimulationComparisonOut": {
+        "properties": {
+          "before_at_risk": {
+            "type": "integer",
+            "title": "Before At Risk"
+          },
+          "after_at_risk": {
+            "type": "integer",
+            "title": "After At Risk"
+          },
+          "before_critical": {
+            "type": "integer",
+            "title": "Before Critical"
+          },
+          "after_critical": {
+            "type": "integer",
+            "title": "After Critical"
+          },
+          "before_transfers": {
+            "type": "integer",
+            "title": "Before Transfers"
+          },
+          "after_transfers": {
+            "type": "integer",
+            "title": "After Transfers"
+          },
+          "before_order_qty": {
+            "type": "integer",
+            "title": "Before Order Qty"
+          },
+          "after_order_qty": {
+            "type": "integer",
+            "title": "After Order Qty"
+          },
+          "scope_label": {
+            "type": "string",
+            "title": "Scope Label",
+            "default": "Network"
+          },
+          "scope_lines_count": {
+            "type": "integer",
+            "title": "Scope Lines Count",
+            "default": 0
+          },
+          "before_min_cover_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Min Cover Days"
+          },
+          "after_min_cover_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Min Cover Days"
+          },
+          "before_scope_daily_demand": {
+            "type": "number",
+            "title": "Before Scope Daily Demand",
+            "default": 0.0
+          },
+          "after_scope_daily_demand": {
+            "type": "number",
+            "title": "After Scope Daily Demand",
+            "default": 0.0
+          },
+          "affected_lines": {
+            "items": {
+              "$ref": "#/components/schemas/SimulationScopeLineOut"
+            },
+            "type": "array",
+            "title": "Affected Lines"
+          },
+          "new_critical_items": {
+            "items": {
+              "$ref": "#/components/schemas/StockoutAlertOut"
+            },
+            "type": "array",
+            "title": "New Critical Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "before_at_risk",
+          "after_at_risk",
+          "before_critical",
+          "after_critical",
+          "before_transfers",
+          "after_transfers",
+          "before_order_qty",
+          "after_order_qty"
+        ],
+        "title": "SimulationComparisonOut",
+        "description": "Baseline vs active scenario comparison computed in the same request."
+      },
+      "SimulationEventType": {
+        "type": "string",
+        "enum": [
+          "DEMAND_SPIKE",
+          "SUPPLIER_DELAY"
+        ],
+        "title": "SimulationEventType",
+        "description": "Supported what-if disruption scenarios."
+      },
+      "SimulationRequest": {
+        "properties": {
+          "event_type": {
+            "$ref": "#/components/schemas/SimulationEventType",
+            "default": "DEMAND_SPIKE"
+          },
+          "facility_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facility Id"
+          },
+          "medicine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medicine Id"
+          },
+          "demand_multiplier": {
+            "type": "number",
+            "maximum": 5.0,
+            "minimum": 0.5,
+            "title": "Demand Multiplier",
+            "default": 1.4
+          },
+          "extra_lead_time_days": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Extra Lead Time Days",
+            "default": 0
+          },
+          "reset": {
+            "type": "boolean",
+            "title": "Reset",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "SimulationRequest",
+        "description": "Request to inject or reset a simulated network disruption."
+      },
+      "SimulationScopeLineOut": {
+        "properties": {
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "facility_name": {
+            "type": "string",
+            "title": "Facility Name"
+          },
+          "medicine_id": {
+            "type": "string",
+            "title": "Medicine Id"
+          },
+          "medicine_name": {
+            "type": "string",
+            "title": "Medicine Name"
+          },
+          "before_days_of_cover": {
+            "type": "number",
+            "title": "Before Days Of Cover"
+          },
+          "after_days_of_cover": {
+            "type": "number",
+            "title": "After Days Of Cover"
+          },
+          "before_daily_demand": {
+            "type": "number",
+            "title": "Before Daily Demand"
+          },
+          "after_daily_demand": {
+            "type": "number",
+            "title": "After Daily Demand"
+          },
+          "before_risk": {
+            "$ref": "#/components/schemas/RiskLevel"
+          },
+          "after_risk": {
+            "$ref": "#/components/schemas/RiskLevel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "facility_id",
+          "facility_name",
+          "medicine_id",
+          "medicine_name",
+          "before_days_of_cover",
+          "after_days_of_cover",
+          "before_daily_demand",
+          "after_daily_demand",
+          "before_risk",
+          "after_risk"
+        ],
+        "title": "SimulationScopeLineOut",
+        "description": "Per-line before/after impact within the selected simulation scope."
+      },
+      "SimulationStateOut": {
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "event_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SimulationEventType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "facility_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facility Id"
+          },
+          "medicine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medicine Id"
+          },
+          "demand_multiplier": {
+            "type": "number",
+            "title": "Demand Multiplier",
+            "default": 1.0
+          },
+          "extra_lead_time_days": {
+            "type": "integer",
+            "title": "Extra Lead Time Days",
+            "default": 0
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "active",
+          "summary"
+        ],
+        "title": "SimulationStateOut",
+        "description": "Current active scenario simulation parameters."
+      },
+      "StockoutAlertOut": {
+        "properties": {
+          "alert_id": {
+            "type": "string",
+            "title": "Alert Id"
+          },
+          "facility_id": {
+            "type": "string",
+            "title": "Facility Id"
+          },
+          "facility_name": {
+            "type": "string",
+            "title": "Facility Name"
+          },
+          "medicine_id": {
+            "type": "string",
+            "title": "Medicine Id"
+          },
+          "medicine_name": {
+            "type": "string",
+            "title": "Medicine Name"
+          },
+          "usable_stock": {
+            "type": "integer",
+            "title": "Usable Stock"
+          },
+          "avg_daily_demand": {
+            "type": "number",
+            "title": "Avg Daily Demand"
+          },
+          "days_of_cover": {
+            "type": "number",
+            "title": "Days Of Cover"
+          },
+          "stockout_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stockout Date"
+          },
+          "lead_time_days": {
+            "type": "integer",
+            "title": "Lead Time Days"
+          },
+          "safety_stock_days": {
+            "type": "integer",
+            "title": "Safety Stock Days"
+          },
+          "risk_level": {
+            "$ref": "#/components/schemas/RiskLevel"
+          },
+          "shortfall_units": {
+            "type": "integer",
+            "title": "Shortfall Units"
+          },
+          "mape": {
+            "type": "number",
+            "title": "Mape"
+          },
+          "model_used": {
+            "$ref": "#/components/schemas/ForecastModelType"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "alert_id",
+          "facility_id",
+          "facility_name",
+          "medicine_id",
+          "medicine_name",
+          "usable_stock",
+          "avg_daily_demand",
+          "days_of_cover",
+          "stockout_date",
+          "lead_time_days",
+          "safety_stock_days",
+          "risk_level",
+          "shortfall_units",
+          "mape",
+          "model_used"
+        ],
+        "title": "StockoutAlertOut",
+        "description": "Predicted stockout risk alert for a facility-medicine pair."
+      },
+      "ThresholdSettingsValues": {
+        "properties": {
+          "safety_stock_days": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Safety Stock Days"
+          },
+          "expiry_warning_window_days": {
+            "type": "integer",
+            "maximum": 180.0,
+            "minimum": 7.0,
+            "title": "Expiry Warning Window Days"
+          },
+          "forecast_horizon_days": {
+            "type": "integer",
+            "maximum": 90.0,
+            "minimum": 7.0,
+            "title": "Forecast Horizon Days"
+          },
+          "max_transfer_distance_km": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 10.0,
+            "title": "Max Transfer Distance Km"
+          },
+          "transport_cost_per_km_per_unit": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.01,
+            "title": "Transport Cost Per Km Per Unit"
+          },
+          "vehicle_capacity_units": {
+            "type": "integer",
+            "maximum": 2000.0,
+            "minimum": 10.0,
+            "title": "Vehicle Capacity Units"
+          }
+        },
+        "type": "object",
+        "required": [
+          "safety_stock_days",
+          "expiry_warning_window_days",
+          "forecast_horizon_days",
+          "max_transfer_distance_km",
+          "transport_cost_per_km_per_unit",
+          "vehicle_capacity_units"
+        ],
+        "title": "ThresholdSettingsValues",
+        "description": "Validated operational thresholds merged from config defaults and DB overrides."
+      },
+      "TransferDecisionRequest": {
+        "properties": {
+          "decided_by": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Decided By",
+            "default": "Network Coordinator"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "title": "TransferDecisionRequest",
+        "description": "Request body for approving or rejecting a transfer proposal."
+      },
+      "TransferDecisionResponse": {
+        "properties": {
+          "proposal": {
+            "$ref": "#/components/schemas/TransferProposalOut"
+          },
+          "audit_log_id": {
+            "type": "integer",
+            "title": "Audit Log Id"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "proposal",
+          "audit_log_id",
+          "message"
+        ],
+        "title": "TransferDecisionResponse",
+        "description": "Result of a human-in-the-loop transfer decision."
+      },
+      "TransferProposalOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "from_facility_id": {
+            "type": "string",
+            "title": "From Facility Id"
+          },
+          "from_facility_name": {
+            "type": "string",
+            "title": "From Facility Name"
+          },
+          "to_facility_id": {
+            "type": "string",
+            "title": "To Facility Id"
+          },
+          "to_facility_name": {
+            "type": "string",
+            "title": "To Facility Name"
+          },
+          "medicine_id": {
+            "type": "string",
+            "title": "Medicine Id"
+          },
+          "medicine_name": {
+            "type": "string",
+            "title": "Medicine Name"
+          },
+          "batch_id": {
+            "type": "string",
+            "title": "Batch Id"
+          },
+          "qty": {
+            "type": "integer",
+            "title": "Qty"
+          },
+          "distance_km": {
+            "type": "number",
+            "title": "Distance Km"
+          },
+          "est_cost": {
+            "type": "number",
+            "title": "Est Cost"
+          },
+          "stockout_averted_days": {
+            "type": "number",
+            "title": "Stockout Averted Days"
+          },
+          "waste_avoided_units": {
+            "type": "integer",
+            "title": "Waste Avoided Units"
+          },
+          "waste_avoided_value": {
+            "type": "number",
+            "title": "Waste Avoided Value"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TransferStatus"
+          },
+          "alert_id": {
+            "type": "string",
+            "title": "Alert Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "simulated": {
+            "type": "boolean",
+            "title": "Simulated",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "from_facility_id",
+          "from_facility_name",
+          "to_facility_id",
+          "to_facility_name",
+          "medicine_id",
+          "medicine_name",
+          "batch_id",
+          "qty",
+          "distance_km",
+          "est_cost",
+          "stockout_averted_days",
+          "waste_avoided_units",
+          "waste_avoided_value",
+          "confidence",
+          "status",
+          "alert_id",
+          "created_at"
+        ],
+        "title": "TransferProposalOut",
+        "description": "Human-approved inter-facility redistribution proposal."
+      },
+      "TransferStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "APPROVED",
+          "REJECTED"
+        ],
+        "title": "TransferStatus",
+        "description": "Human-in-the-loop approval status for transfer proposals."
+      },
+      "UserOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "facility_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facility Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "name",
+          "role"
+        ],
+        "title": "UserOut",
+        "description": "Authenticated user profile returned by /auth endpoints."
+      },
+      "UserRole": {
+        "type": "string",
+        "enum": [
+          "NETWORK_ADMIN",
+          "FACILITY_MANAGER",
+          "PHARMACIST"
+        ],
+        "title": "UserRole",
+        "description": "Role-based access control tiers for demo auth."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
