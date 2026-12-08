@@ -107,6 +107,21 @@ class MediSyncRepository:
             grouped[(row.facility_id, row.medicine_id)].append(row)
         return grouped
 
+    def get_history_values_grouped(self) -> dict[tuple[str, str], list[float]]:
+        stmt = select(
+            ConsumptionHistoryORM.facility_id,
+            ConsumptionHistoryORM.medicine_id,
+            ConsumptionHistoryORM.qty,
+        ).order_by(
+            ConsumptionHistoryORM.facility_id,
+            ConsumptionHistoryORM.medicine_id,
+            ConsumptionHistoryORM.date,
+        )
+        grouped: dict[tuple[str, str], list[float]] = defaultdict(list)
+        for fac_id, med_id, qty in self.db.execute(stmt):
+            grouped[(fac_id, med_id)].append(float(qty))
+        return grouped
+
     def get_history_pair(self, facility_id: str, medicine_id: str) -> list[ConsumptionHistoryORM]:
         stmt = (
             select(ConsumptionHistoryORM)

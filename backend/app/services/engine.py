@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import threading
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -227,7 +228,7 @@ def _compute_network_snapshot_locked(
     facilities = {f.id: f for f in repo.list_facilities()}
     medicines = {m.id: m for m in repo.list_medicines()}
     batches = repo.list_batches()
-    history_map = repo.get_history_grouped()
+    history_map = repo.get_history_values_grouped()
     in_transit_map = repo.get_in_transit_map()
     sim_orm = sim_override if sim_override is not None else repo.get_simulation_state()
     sim_out = _sim_to_schema(sim_orm, facilities, medicines)
@@ -248,7 +249,7 @@ def _compute_network_snapshot_locked(
             expired_qty = sum(
                 b.qty for b in pair_batches if b.expiry_date <= settings.reference_date
             )
-            hist_vals = [h.qty for h in history_map.get((f_id, m_id), [])]
+            hist_vals = history_map.get((f_id, m_id), [])
             if not hist_vals and not pair_batches:
                 continue
 
@@ -363,6 +364,7 @@ def _compute_network_snapshot_locked(
     )
     if sim_override is None and persist_transfers:
         _SNAPSHOT_CACHE[cache_key] = snapshot
+    gc.collect()
     return snapshot
 
 
