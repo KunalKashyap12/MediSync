@@ -1,0 +1,17 @@
+# Dependencies & build artifacts
+node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+
+# Python environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local runtime DB & secrets
+*.db
+.env
