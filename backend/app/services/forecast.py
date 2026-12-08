@@ -79,7 +79,21 @@ def _fit_holt_winters(
             seasonal_periods=7 if use_seasonal else None,
             initialization_method="heuristic",
         )
-        fit_res = model.fit(optimized=True, use_brute=False)
+        if use_seasonal:
+            fit_res = model.fit(
+                smoothing_level=0.3,
+                smoothing_trend=0.05,
+                smoothing_seasonal=0.1,
+                damping_trend=0.95,
+                optimized=False,
+            )
+        else:
+            fit_res = model.fit(
+                smoothing_level=0.3,
+                smoothing_trend=0.05,
+                damping_trend=0.95,
+                optimized=False,
+            )
         preds = np.maximum(0.05, np.asarray(fit_res.forecast(horizon), dtype=float))
         residuals = values - np.asarray(fit_res.fittedvalues, dtype=float)
         sigma = (

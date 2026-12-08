@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
@@ -79,6 +80,7 @@ class NetworkSnapshot:
 
 
 _SNAPSHOT_CACHE: dict[str, NetworkSnapshot] = {}
+_CACHE_LOCK = threading.Lock()
 
 
 def invalidate_snapshot_cache(db_url: str | None = None) -> None:
@@ -191,6 +193,36 @@ def compute_network_snapshot(
         and cache_key in _SNAPSHOT_CACHE
     ):
         return _SNAPSHOT_CACHE[cache_key]
+
+    with _CACHE_LOCK:
+        if (
+            sim_override is None
+            and persist_transfers
+            and not force_refresh
+            and not regenerate_transfers
+            and cache_key in _SNAPSHOT_CACHE
+        ):
+            return _SNAPSHOT_CACHE[cache_key]
+        return _compute_network_snapshot_locked(
+            repo,
+            settings,
+            force_refresh=force_refresh,
+            regenerate_transfers=regenerate_transfers,
+            sim_override=sim_override,
+            persist_transfers=persist_transfers,
+        )
+
+
+def _compute_network_snapshot_locked(
+    repo: MediSyncRepository,
+    settings: Settings,
+    *,
+    force_refresh: bool = False,
+    regenerate_transfers: bool = False,
+    sim_override: SimulationStateORM | None = None,
+    persist_transfers: bool = True,
+) -> NetworkSnapshot:
+    cache_key = settings.database_url
 
     facilities = {f.id: f for f in repo.list_facilities()}
     medicines = {m.id: m for m in repo.list_medicines()}

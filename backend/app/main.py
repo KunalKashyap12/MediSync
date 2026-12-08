@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
@@ -14,8 +15,10 @@ from fastapi.responses import JSONResponse
 from app.api.auth_routes import auth_router
 from app.api.routes import router as api_v1_router
 from app.config import get_settings
-from app.data.repo import get_session_factory
+from app.data.repo import MediSyncRepository, get_session_factory
 from app.schemas import ErrorResponse
+from app.services.engine import compute_network_snapshot
+from app.services.settings_service import SettingsService
 
 logging.basicConfig(
     level=logging.INFO,
@@ -23,10 +26,22 @@ logging.basicConfig(
 )
 
 
+def _prewarm_snapshot() -> None:
+    try:
+        factory = get_session_factory()
+        settings = get_settings()
+        with factory() as db:
+            eff = SettingsService(db, settings).get_effective_settings()
+            compute_network_snapshot(MediSyncRepository(db), eff)
+    except Exception:
+        logging.getLogger(__name__).exception("Background snapshot pre-warm failed")
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Ensure SQLite database is created and seeded without blocking port binding."""
+    """Seed SQLite and pre-warm snapshot in background without blocking port binding."""
     get_session_factory()
+    threading.Thread(target=_prewarm_snapshot, daemon=True).start()
     yield
 
 
