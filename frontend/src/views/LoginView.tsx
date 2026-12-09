@@ -43,13 +43,14 @@ export function LoginView({ onSuccess }: LoginViewProps) {
   });
 
   const loginMutation = useMutation({
-    mutationFn: () => api.login({ email, password }),
+    mutationFn: (credentials: { email: string; password: string }) =>
+      api.login(credentials),
     onSuccess: (user) => onSuccess(user),
   });
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    loginMutation.mutate();
+    loginMutation.mutate({ email, password });
   };
 
   const fillDemo = (acc: DemoAccountOut) => {
@@ -154,7 +155,7 @@ export function LoginView({ onSuccess }: LoginViewProps) {
 
           <div className="space-y-2 border-t border-line pt-4">
             <div className="text-minimum font-medium text-muted">
-              Demo accounts (click to fill)
+              Public demo access (click to fill)
             </div>
             {demoQuery.isLoading ? (
               <p className="text-minimum text-muted">Loading demo accounts...</p>
@@ -177,6 +178,23 @@ export function LoginView({ onSuccess }: LoginViewProps) {
                   </button>
                 ))}
               </div>
+            )}
+            {demoQuery.data?.[0] && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="md"
+                disabled={loginMutation.isPending}
+                onClick={() =>
+                  loginMutation.mutate({
+                    email: demoQuery.data![0].email,
+                    password: demoQuery.data![0].password,
+                  })
+                }
+                className="w-full"
+              >
+                {loginMutation.isPending ? "Signing in..." : "Enter demo"}
+              </Button>
             )}
           </div>
         </Surface>

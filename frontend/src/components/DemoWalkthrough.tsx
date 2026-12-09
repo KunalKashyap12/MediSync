@@ -23,7 +23,7 @@ const DEMO_STEPS: DemoStep[] = [
   {
     title: "Step 1 of 5: Overview shortage detected",
     description:
-      "Signed in as Facility Manager (Metro General). Overview flags Amoxicillin 500mg (Demo: X) with 5 units (4.0 days of stock left) vs 7-day delivery lead time.",
+      "Signed in with public pharmacist demo access. Overview flags Amoxicillin 500mg (Demo: X) with 5 units (4.0 days of stock left) vs 7-day delivery lead time.",
     tab: "dashboard",
   },
   {
@@ -43,16 +43,16 @@ const DEMO_STEPS: DemoStep[] = [
     focusMedicine: "MED-X",
   },
   {
-    title: "Step 4 of 5: Review nearby sources and approve transfer",
+    title: "Step 4 of 5: Review nearby sources and proposed transfer",
     description:
-      "Transfers shows Northside Clinic sending batch B-X-B1 to Metro General. Click Approve to update simulated stock and write an audit log entry.",
+      "Transfers shows Northside Clinic sending batch B-X-B1 to Metro General. Public demo access is read-only; approval requires an authenticated facility manager or network admin.",
     tab: "redistribution",
     focusAlertId: "STK-FAC-A-MED-X",
   },
   {
     title: "Step 5 of 5: Netted supplier orders",
     description:
-      "Orders subtracts the approved or pending transfer so nothing is double-ordered. Open What-if to simulate an outbreak surge.",
+      "Orders subtracts the approved or pending transfer so nothing is double-ordered. Review What-if impact; running scenarios requires manager or admin access.",
     tab: "procurement",
   },
 ];
@@ -61,14 +61,12 @@ interface DemoWalkthroughProps {
   activeStep: number | null;
   onStepChange: (nextStep: number | null) => void;
   onApplyStep: (step: DemoStep) => void;
-  onStartDemo?: () => Promise<void>;
 }
 
 export function DemoWalkthroughButton({
   activeStep,
   onStepChange,
   onApplyStep,
-  onStartDemo,
 }: DemoWalkthroughProps) {
   if (activeStep !== null) {
     return (
@@ -90,11 +88,8 @@ export function DemoWalkthroughButton({
       size="sm"
       className="whitespace-nowrap"
       onClick={() => {
-        void (async () => {
-          if (onStartDemo) await onStartDemo();
-          onStepChange(0);
-          onApplyStep(DEMO_STEPS[0]);
-        })();
+        onStepChange(0);
+        onApplyStep(DEMO_STEPS[0]);
       }}
     >
       <PlayCircle className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
@@ -107,7 +102,7 @@ export function DemoWalkthroughBanner({
   activeStep,
   onStepChange,
   onApplyStep,
-}: Omit<DemoWalkthroughProps, "onStartDemo">) {
+}: DemoWalkthroughProps) {
   if (activeStep === null) return null;
 
   const step = DEMO_STEPS[activeStep];

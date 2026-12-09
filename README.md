@@ -112,13 +112,13 @@ flowchart LR
 
 ## Roles & Demo Credentials
 
-Local demo password defaults to `Demo@1234`; Render generates a deployment-specific `DEMO_PASSWORD` rather than storing one in the repository. The public demo-account endpoint intentionally returns the seeded credentials so the login screen can quick-fill both fields; anyone who can reach the demo can access these accounts, which must only contain synthetic data. Production deployments must set `APP_ENV=production`, provide a unique `JWT_SECRET` of at least 32 characters, and enable secure cookies.
+Local development uses `Demo@1234` for synthetic demo users. In production, Render generates separate `DEMO_PASSWORD`, `DEMO_MANAGER_PASSWORD`, and `DEMO_ADMIN_PASSWORD` values. The public demo-account endpoint exposes only the pharmacist account and its password for quick-fill; facility-manager and network-admin credentials are never returned. The public pharmacist account is read-only, including no simulation, transfer, or settings mutations. Judges can select **Enter demo** on the login screen and do not need to know or type credentials. Keep the deployment backed by synthetic data only. Production deployments must set `APP_ENV=production`, provide a unique `JWT_SECRET` of at least 32 characters, and enable secure cookies.
 
 | User | Email | Role | Permissions |
 |---|---|---|---|
 | Priya Sharma | `priya.sharma@medisync.demo` | `NETWORK_ADMIN` | Full access across all 7 facilities, edit thresholds, re-seed data, view audit logs |
 | Rahul Verma | `rahul.verma@medisync.demo` | `FACILITY_MANAGER` (`FAC-A`) | Read all screens, run Predict, approve/reject/create transfers involving Metro General (`FAC-A`) |
-| Anita Singh | `anita.singh@medisync.demo` | `PHARMACIST` (`FAC-B`) | Read all screens and run Predict simulations (cannot approve/reject transfers or edit admin settings) |
+| Anita Singh | `anita.singh@medisync.demo` | `PHARMACIST` (`FAC-B`) | Public read-only demo access; cannot run simulations, change transfers, or edit admin settings |
 
 ---
 

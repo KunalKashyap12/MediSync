@@ -66,9 +66,10 @@ function toComparisonResult(
 
 interface SimulatorViewProps {
   summary: DashboardSummaryOut;
+  canSimulate: boolean;
 }
 
-export function SimulatorView({ summary }: SimulatorViewProps) {
+export function SimulatorView({ summary, canSimulate }: SimulatorViewProps) {
   const queryClient = useQueryClient();
   const [eventType, setEventType] = useState<SimulationEventType>("DEMAND_SPIKE");
   const [facilityId, setFacilityId] = useState<string>("");
@@ -191,7 +192,8 @@ export function SimulatorView({ summary }: SimulatorViewProps) {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Sentence builder */}
-        <Surface padding="lg" className="space-y-5 lg:col-span-5">
+        {canSimulate ? (
+          <Surface padding="lg" className="space-y-5 lg:col-span-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-section text-ink">Scenario builder</h2>
             <Segmented
@@ -331,6 +333,19 @@ export function SimulatorView({ summary }: SimulatorViewProps) {
             </Surface>
           )}
         </Surface>
+        ) : (
+          <Surface padding="lg" className="space-y-3 lg:col-span-5">
+            <h2 className="font-display text-section text-ink">Read-only demo</h2>
+            <p className="text-secondary text-muted">
+              Scenario changes are disabled for public demo access so one visitor cannot
+              alter the shared demo state for others.
+            </p>
+            <p className="text-minimum text-muted">
+              The full simulator is available to authenticated facility managers and
+              network admins.
+            </p>
+          </Surface>
+        )}
 
         {/* Right: Live before/after result panel */}
         <div className="space-y-4 lg:col-span-7">
@@ -417,7 +432,13 @@ export function SimulatorView({ summary }: SimulatorViewProps) {
               )}
             </div>
           ) : (
-            <EmptyState message="Adjust the scenario on the left and click Inject Disruption to compare before and after network impact." />
+            <EmptyState
+              message={
+                canSimulate
+                  ? "Adjust the scenario on the left and click Inject Disruption to compare before and after network impact."
+                  : "Scenario comparisons appear here after an authorized operator runs a scenario."
+              }
+            />
           )}
         </div>
       </div>

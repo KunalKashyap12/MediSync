@@ -827,12 +827,17 @@ DEMO_USERS: list[dict[str, str | None]] = [
 
 
 def _seed_demo_users(session: Session, cfg: Settings) -> None:
-    if not cfg.demo_password:
-        return
-    from app.services.auth import hash_password
+    from app.services.auth import hash_password, verify_password
 
-    pw_hash = hash_password(cfg.demo_password)
+    passwords_by_role = {
+        "NETWORK_ADMIN": cfg.demo_admin_password or cfg.demo_password,
+        "FACILITY_MANAGER": cfg.demo_manager_password or cfg.demo_password,
+        "PHARMACIST": cfg.demo_password,
+    }
     for u in DEMO_USERS:
+        password = passwords_by_role[str(u["role"])]
+        if not password:
+            continue
         existing = session.get(UserORM, str(u["id"]))
         if existing is None:
             session.add(
@@ -842,10 +847,12 @@ def _seed_demo_users(session: Session, cfg: Settings) -> None:
                     name=str(u["name"]),
                     role=str(u["role"]),
                     facility_id=u["facility_id"],
-                    password_hash=pw_hash,
+                    password_hash=hash_password(password),
                     is_active=True,
                 )
             )
+        elif not verify_password(password, existing.password_hash):
+            existing.password_hash = hash_password(password)
     session.commit()
 
 

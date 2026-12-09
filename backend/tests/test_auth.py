@@ -27,14 +27,28 @@ def test_production_requires_explicit_jwt_secret_and_secure_cookie() -> None:
             app_env="production",
             jwt_secret="a-production-secret-that-is-long-enough",
             auth_cookie_secure=False,
+            demo_manager_password="manager-private-secret",
+            demo_admin_password="admin-private-secret",
         )
 
     settings = Settings(
         app_env="production",
         jwt_secret="a-production-secret-that-is-long-enough",
         auth_cookie_secure=True,
+        demo_manager_password="manager-private-secret",
+        demo_admin_password="admin-private-secret",
     )
     assert settings.app_env == "production"
+
+    with pytest.raises(ValidationError, match="must differ from DEMO_PASSWORD"):
+        Settings(
+            app_env="production",
+            jwt_secret="a-production-secret-that-is-long-enough",
+            auth_cookie_secure=True,
+            demo_password="public-demo-secret",
+            demo_manager_password="public-demo-secret",
+            demo_admin_password="admin-private-secret",
+        )
 
 
 def test_login_throttle_reserves_concurrent_attempts_atomically() -> None:
@@ -59,7 +73,11 @@ def test_login_throttle_reserves_concurrent_attempts_atomically() -> None:
 
 def _make_auth_client(tmp_path: Path) -> tuple[TestClient, Settings]:
     db_file = tmp_path / "test_auth.db"
-    test_settings = Settings(database_url=f"sqlite:///{db_file}")
+    test_settings = Settings(
+        database_url=f"sqlite:///{db_file}",
+        demo_manager_password="manager-private-test-secret",
+        demo_admin_password="admin-private-test-secret",
+    )
     factory = create_session_factory(test_settings)
     with factory() as seed_db:
         seed_database(seed_db, settings=test_settings)
@@ -108,7 +126,10 @@ def test_login_cookie_flags_logout_and_throttling(tmp_path: Path) -> None:
     reset_login_throttle()
     ok = client.post(
         "/api/v1/auth/login",
-        json={"email": "priya.sharma@medisync.demo", "password": settings.demo_password},
+        json={
+            "email": "priya.sharma@medisync.demo",
+            "password": settings.demo_admin_password,
+        },
     )
     assert ok.status_code == 200
     assert ok.json()["role"] == "NETWORK_ADMIN"
@@ -130,7 +151,7 @@ def test_login_cookie_flags_logout_and_throttling(tmp_path: Path) -> None:
 def test_role_enforcement_on_transfer_approve_and_audit_logs(tmp_path: Path) -> None:
     client, settings = _make_auth_client(tmp_path)
 
-    # Login as Pharmacist (Anita Singh): can read & simulate, CANNOT approve or read audit logs
+    # Login as public Pharmacist (Anita Singh): read-only, cannot approve or read audit logs.
     assert (
         client.post(
             "/api/v1/auth/login",
@@ -140,9 +161,7 @@ def test_role_enforcement_on_transfer_approve_and_audit_logs(tmp_path: Path) -> 
     )
     transfers = client.get("/api/v1/transfers").json()["items"]
     med_x_trf = next(
-        t
-        for t in transfers
-        if t["medicine_id"] == "MED-X" and t["to_facility_id"] == "FAC-A"
+        t for t in transfers if t["medicine_id"] == "MED-X" and t["to_facility_id"] == "FAC-A"
     )
     other_trf = next(
         (
@@ -160,7 +179,10 @@ def test_role_enforcement_on_transfer_approve_and_audit_logs(tmp_path: Path) -> 
     assert (
         client.post(
             "/api/v1/auth/login",
-            json={"email": "rahul.verma@medisync.demo", "password": settings.demo_password},
+            json={
+                "email": "rahul.verma@medisync.demo",
+                "password": settings.demo_manager_password,
+            },
         ).status_code
         == 200
     )
@@ -175,7 +197,10 @@ def test_role_enforcement_on_transfer_approve_and_audit_logs(tmp_path: Path) -> 
     assert (
         client.post(
             "/api/v1/auth/login",
-            json={"email": "priya.sharma@medisync.demo", "password": settings.demo_password},
+            json={
+                "email": "priya.sharma@medisync.demo",
+                "password": settings.demo_admin_password,
+            },
         ).status_code
         == 200
     )
@@ -185,7 +210,7 @@ def test_role_enforcement_on_transfer_approve_and_audit_logs(tmp_path: Path) -> 
     assert logs.json()[0]["actor_role"] == "FACILITY_MANAGER"
 
 
-def test_demo_account_listing_includes_configured_password_for_quick_fill(
+def test_demo_account_listing_exposes_only_public_pharmacist_credentials(
     tmp_path: Path,
 ) -> None:
     client, settings = _make_auth_client(tmp_path)
@@ -193,8 +218,79 @@ def test_demo_account_listing_includes_configured_password_for_quick_fill(
     response = client.get("/api/v1/auth/demo-accounts")
     assert response.status_code == 200
     accounts = response.json()
-    assert accounts
-    assert all(account["password"] == settings.demo_password for account in accounts)
+    assert len(accounts) == 1
+    assert accounts[0]["role"] == "PHARMACIST"
+    assert accounts[0]["email"] == "anita.singh@medisync.demo"
+    assert accounts[0]["password"] == settings.demo_password
+
+    assert (
+        client.post(
+            "/api/v1/auth/login",
+            json={
+                "email": "priya.sharma@medisync.demo",
+                "password": settings.demo_password,
+            },
+        ).status_code
+        == 401
+    )
+    assert (
+        client.post(
+            "/api/v1/auth/login",
+            json={
+                "email": "rahul.verma@medisync.demo",
+                "password": settings.demo_password,
+            },
+        ).status_code
+        == 401
+    )
+
+
+def test_public_pharmacist_cannot_change_shared_simulation_state(
+    tmp_path: Path,
+) -> None:
+    client, settings = _make_auth_client(tmp_path)
+    login = client.post(
+        "/api/v1/auth/login",
+        json={
+            "email": "anita.singh@medisync.demo",
+            "password": settings.demo_password,
+        },
+    )
+    assert login.status_code == 200
+    response = client.post("/api/v1/simulate", json={"reset": True})
+    assert response.status_code == 403
+
+
+def test_startup_seed_rotates_existing_private_demo_passwords(tmp_path: Path) -> None:
+    client, settings = _make_auth_client(tmp_path)
+    factory = create_session_factory(settings)
+    rotated_settings = Settings(
+        database_url=settings.database_url,
+        demo_password=settings.demo_password,
+        demo_manager_password="rotated-manager-private-test-secret",
+        demo_admin_password="rotated-admin-private-test-secret",
+    )
+    with factory() as db:
+        seed_database(db, settings=rotated_settings)
+
+    reset_login_throttle()
+    old_admin_login = client.post(
+        "/api/v1/auth/login",
+        json={
+            "email": "priya.sharma@medisync.demo",
+            "password": settings.demo_admin_password,
+        },
+    )
+    assert old_admin_login.status_code == 401
+
+    new_admin_login = client.post(
+        "/api/v1/auth/login",
+        json={
+            "email": "priya.sharma@medisync.demo",
+            "password": rotated_settings.demo_admin_password,
+        },
+    )
+    assert new_admin_login.status_code == 200
 
 
 def test_validation_errors_do_not_echo_submitted_password(tmp_path: Path) -> None:

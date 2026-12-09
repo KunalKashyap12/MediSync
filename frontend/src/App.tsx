@@ -202,19 +202,6 @@ export default function App() {
   const canApproveTransfer = (trf: TransferProposalOut): boolean =>
     canApprovePair(trf.from_facility_id, trf.to_facility_id);
 
-  const startDemoAsFacilityManager = async () => {
-    if (user.role !== "FACILITY_MANAGER" || user.facility_id !== "FAC-A") {
-      const accounts = await api.getDemoAccounts();
-      const mgr = accounts.find(
-        (a) => a.role === "FACILITY_MANAGER" && a.facility_id === "FAC-A"
-      );
-      if (mgr) {
-        const loggedIn = await api.login({ email: mgr.email, password: mgr.password });
-        queryClient.setQueryData(["auth-me"], loggedIn);
-      }
-    }
-  };
-
   const openExplainDrawer = (alertId: string) => {
     setSelectedExplainId(alertId);
     setExplainDrawerOpen(true);
@@ -344,7 +331,6 @@ export default function App() {
             <DemoWalkthroughButton
               activeStep={demoStep}
               onStepChange={setDemoStep}
-              onStartDemo={startDemoAsFacilityManager}
               onApplyStep={(step) => {
                 setTab(step.tab);
                 if (step.focusFacility) setSelectedFacility(step.focusFacility);
@@ -547,7 +533,12 @@ export default function App() {
               <ProcurementView medicines={summaryQuery.data.medicines} />
             )}
 
-            {tab === "simulator" && <SimulatorView summary={summaryQuery.data} />}
+            {tab === "simulator" && (
+              <SimulatorView
+                summary={summaryQuery.data}
+                canSimulate={user.role !== "PHARMACIST"}
+              />
+            )}
 
             {tab === "settings" && (
               <SettingsView

@@ -291,7 +291,7 @@ def get_explanation(
 @router.post("/simulate", response_model=DashboardSummaryOut)
 def run_simulation(
     body: SimulationRequest,
-    _user: UserOut = Depends(require_role(*_ALL_ROLES)),
+    _user: UserOut = Depends(require_role(UserRole.NETWORK_ADMIN, UserRole.FACILITY_MANAGER)),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> DashboardSummaryOut:

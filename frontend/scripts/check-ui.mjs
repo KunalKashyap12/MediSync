@@ -8,6 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SCREENS_DIR = path.resolve(__dirname, "../../docs/screens");
 const BASE_URL = process.env.UI_BASE_URL || "http://127.0.0.1:5173";
 const DEMO_PASSWORD = process.env.DEMO_PASSWORD || "Demo@1234";
+const DEMO_ADMIN_PASSWORD = process.env.DEMO_ADMIN_PASSWORD || DEMO_PASSWORD;
 
 fs.mkdirSync(SCREENS_DIR, { recursive: true });
 
@@ -207,7 +208,7 @@ async function signIn(page, email) {
     await page.waitForSelector("#login-email");
   }
   await page.fill("#login-email", email);
-  await page.fill("#login-password", DEMO_PASSWORD);
+  await page.fill("#login-password", DEMO_ADMIN_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForSelector('button:has-text("Demo mode")', { timeout: 15000 });
   await page.waitForSelector("text=Needs attention", { timeout: 15000 });
@@ -236,17 +237,28 @@ async function main() {
     // 1. Login checks (1440px and 390px)
     await page.goto(BASE_URL, { waitUntil: "networkidle" });
     await page.waitForSelector("#login-email");
-    await page.getByRole("button", { name: /Priya Sharma/ }).click();
+    await page.getByRole("button", { name: /Anita Singh/ }).click();
     const filledEmail = await page.locator("#login-email").inputValue();
     const filledPassword = await page.locator("#login-password").inputValue();
     if (
-      filledEmail !== "priya.sharma@medisync.demo" ||
+      filledEmail !== "anita.singh@medisync.demo" ||
       filledPassword !== DEMO_PASSWORD
     ) {
       throw new Error("Demo account quick-fill did not populate configured credentials.");
     }
     console.log("PASS: Demo credentials quick-fill");
     await auditPage(page, "Login Light (1440px)", "login-desktop.png");
+
+    await page.getByRole("button", { name: "Enter demo" }).click();
+    await page.waitForSelector('button:has-text("Demo mode")', { timeout: 15000 });
+    await clickNavTab(page, "Predict");
+    await page.waitForSelector("text=Read-only demo");
+    if (await page.getByRole("button", { name: "Inject Disruption" }).count()) {
+      throw new Error("Public demo unexpectedly exposes simulation controls.");
+    }
+    console.log("PASS: Public demo enters without credentials and remains read-only");
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await page.waitForSelector("#login-email");
 
     await page.setViewportSize({ width: 390, height: 844 });
     await auditPage(page, "Login Light (390px)", "login-mobile.png");

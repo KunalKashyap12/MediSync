@@ -40,11 +40,7 @@ class Settings(BaseSettings):
                 return ["http://localhost:5173", "http://127.0.0.1:5173"]
             if raw.startswith("["):
                 parsed = json.loads(raw)
-                return [
-                    str(item).strip().rstrip("/")
-                    for item in parsed
-                    if str(item).strip()
-                ]
+                return [str(item).strip().rstrip("/") for item in parsed if str(item).strip()]
             return [item.strip().rstrip("/") for item in raw.split(",") if item.strip()]
         return ["http://localhost:5173", "http://127.0.0.1:5173"]
 
@@ -101,6 +97,8 @@ class Settings(BaseSettings):
     auth_cookie_secure: bool = False
     auth_cookie_samesite: Literal["lax", "strict", "none"] = "lax"
     demo_password: str = ""
+    demo_manager_password: str = ""
+    demo_admin_password: str = ""
     login_rate_limit_attempts: int = 5
     login_rate_limit_window_seconds: int = 60
     jwt_secret: str = Field(default_factory=lambda: token_urlsafe(32), min_length=32)
@@ -112,6 +110,16 @@ class Settings(BaseSettings):
                 raise ValueError("JWT_SECRET must be explicitly configured in production.")
             if not self.auth_cookie_secure:
                 raise ValueError("AUTH_COOKIE_SECURE must be true in production.")
+            if not self.demo_manager_password or not self.demo_admin_password:
+                raise ValueError("Private demo account passwords must be configured in production.")
+            private_passwords = {
+                self.demo_manager_password,
+                self.demo_admin_password,
+            }
+            if self.demo_password and self.demo_password in private_passwords:
+                raise ValueError("Private demo account passwords must differ from DEMO_PASSWORD.")
+            if len(private_passwords) != 2:
+                raise ValueError("DEMO_MANAGER_PASSWORD and DEMO_ADMIN_PASSWORD must differ.")
         return self
 
 

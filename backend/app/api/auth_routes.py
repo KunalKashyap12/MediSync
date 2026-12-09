@@ -90,7 +90,13 @@ def list_demo_accounts(
     """Return seeded demo accounts for one-click fill on the Login page."""
     if not settings.demo_password:
         return []
-    users = list(db.scalars(select(UserORM).where(UserORM.is_active).order_by(UserORM.id)))
+    users = list(
+        db.scalars(
+            select(UserORM)
+            .where(UserORM.is_active, UserORM.role == UserRole.PHARMACIST.value)
+            .order_by(UserORM.id)
+        )
+    )
     return [
         DemoAccountOut(
             name=u.name,
