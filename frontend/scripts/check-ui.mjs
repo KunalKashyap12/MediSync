@@ -236,6 +236,16 @@ async function main() {
     // 1. Login checks (1440px and 390px)
     await page.goto(BASE_URL, { waitUntil: "networkidle" });
     await page.waitForSelector("#login-email");
+    await page.getByRole("button", { name: /Priya Sharma/ }).click();
+    const filledEmail = await page.locator("#login-email").inputValue();
+    const filledPassword = await page.locator("#login-password").inputValue();
+    if (
+      filledEmail !== "priya.sharma@medisync.demo" ||
+      filledPassword !== DEMO_PASSWORD
+    ) {
+      throw new Error("Demo account quick-fill did not populate configured credentials.");
+    }
+    console.log("PASS: Demo credentials quick-fill");
     await auditPage(page, "Login Light (1440px)", "login-desktop.png");
 
     await page.setViewportSize({ width: 390, height: 844 });

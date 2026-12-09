@@ -108,7 +108,7 @@ flowchart LR
 
 ## Roles & Demo Credentials
 
-Shared demo password (configured via `DEMO_PASSWORD` in `.env.example`, default `Demo@1234`). The demo-account API returns account identities only; it never returns passwords. Production deployments must set `APP_ENV=production`, provide a unique `JWT_SECRET` of at least 32 characters, and enable secure cookies.
+Shared demo password (configured via `DEMO_PASSWORD` in `.env.example`, default `Demo@1234`). The public demo-account endpoint returns the seeded demo credentials so the login screen can quick-fill both fields; these accounts are for synthetic demo data only. Production deployments must set `APP_ENV=production`, provide a unique `JWT_SECRET` of at least 32 characters, and enable secure cookies.
 
 | User | Email | Role | Permissions |
 |---|---|---|---|

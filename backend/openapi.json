@@ -1427,13 +1427,18 @@
               }
             ],
             "title": "Facility Id"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
           }
         },
         "type": "object",
         "required": [
           "name",
           "email",
-          "role"
+          "role",
+          "password"
         ],
         "title": "DemoAccountOut",
         "description": "Demo account entry for one-click fill in Login UI."

@@ -99,6 +99,7 @@ class DemoAccountOut(BaseModel):
     email: str
     role: UserRole
     facility_id: str | None = None
+    password: str
 
 
 class AuditLogOut(BaseModel):

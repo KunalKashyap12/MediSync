@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
@@ -32,13 +32,26 @@ import { api } from "./lib/api";
 import { COPY } from "./lib/copy";
 import { usePreferences } from "./lib/preferences";
 import type { RiskLevel, TransferProposalOut, UserOut, UserRole } from "./types/domain";
-import { DashboardView } from "./views/DashboardView";
-import { DetailView } from "./views/DetailView";
 import { LoginView } from "./views/LoginView";
-import { ProcurementView } from "./views/ProcurementView";
-import { RedistributionView } from "./views/RedistributionView";
-import { SettingsView } from "./views/SettingsView";
-import { SimulatorView } from "./views/SimulatorView";
+
+const DashboardView = lazy(() =>
+  import("./views/DashboardView").then((module) => ({ default: module.DashboardView }))
+);
+const DetailView = lazy(() =>
+  import("./views/DetailView").then((module) => ({ default: module.DetailView }))
+);
+const ProcurementView = lazy(() =>
+  import("./views/ProcurementView").then((module) => ({ default: module.ProcurementView }))
+);
+const RedistributionView = lazy(() =>
+  import("./views/RedistributionView").then((module) => ({ default: module.RedistributionView }))
+);
+const SettingsView = lazy(() =>
+  import("./views/SettingsView").then((module) => ({ default: module.SettingsView }))
+);
+const SimulatorView = lazy(() =>
+  import("./views/SimulatorView").then((module) => ({ default: module.SimulatorView }))
+);
 
 const TABS: { id: AppTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "dashboard", label: COPY.tabs.overview, icon: LayoutDashboard },
@@ -95,7 +108,6 @@ export default function App() {
   const [globalSearch, setGlobalSearch] = useState("");
   const [demoStep, setDemoStep] = useState<number | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [demoPassword, setDemoPassword] = useState<string | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -144,7 +156,6 @@ export default function App() {
   const logoutMutation = useMutation({
     mutationFn: api.logout,
     onSuccess: () => {
-      setDemoPassword(null);
       queryClient.setQueryData(["auth-me"], null);
       queryClient.clear();
       void queryClient.invalidateQueries({ queryKey: ["auth-me"] });
@@ -168,11 +179,8 @@ export default function App() {
   if (!user) {
     return (
       <LoginView
-        onSuccess={(loggedInUser, startDemo, password) => {
+        onSuccess={(loggedInUser, startDemo) => {
           queryClient.setQueryData(["auth-me"], loggedInUser);
-          setDemoPassword(
-            loggedInUser.role === "FACILITY_MANAGER" ? null : password ?? null
-          );
           void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
           if (startDemo) {
             setTab("dashboard");
@@ -200,9 +208,8 @@ export default function App() {
       const mgr = accounts.find(
         (a) => a.role === "FACILITY_MANAGER" && a.facility_id === "FAC-A"
       );
-      if (mgr && demoPassword) {
-        const loggedIn = await api.login({ email: mgr.email, password: demoPassword });
-        setDemoPassword(null);
+      if (mgr) {
+        const loggedIn = await api.login({ email: mgr.email, password: mgr.password });
         queryClient.setQueryData(["auth-me"], loggedIn);
       }
     }
@@ -479,7 +486,13 @@ export default function App() {
         )}
 
         {summaryQuery.data && (
-          <>
+          <Suspense
+            fallback={
+              <div role="status" className="py-8 text-secondary text-muted">
+                Loading section...
+              </div>
+            }
+          >
             {tab === "dashboard" && (
               <DashboardView
                 summary={summaryQuery.data}
@@ -542,7 +555,7 @@ export default function App() {
                 facilities={summaryQuery.data.facilities}
               />
             )}
-          </>
+          </Suspense>
         )}
       </main>
 

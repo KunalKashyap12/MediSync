@@ -163,11 +163,13 @@ def test_role_enforcement_on_transfer_approve_and_audit_logs(tmp_path: Path) -> 
     assert logs.json()[0]["actor_role"] == "FACILITY_MANAGER"
 
 
-def test_demo_account_listing_does_not_disclose_passwords(tmp_path: Path) -> None:
-    client, _settings = _make_auth_client(tmp_path)
+def test_demo_account_listing_includes_configured_password_for_quick_fill(
+    tmp_path: Path,
+) -> None:
+    client, settings = _make_auth_client(tmp_path)
 
     response = client.get("/api/v1/auth/demo-accounts")
     assert response.status_code == 200
     accounts = response.json()
     assert accounts
-    assert all("password" not in account for account in accounts)
+    assert all(account["password"] == settings.demo_password for account in accounts)

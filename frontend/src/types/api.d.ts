@@ -619,6 +619,8 @@ export interface components {
             role: components["schemas"]["UserRole"];
             /** Facility Id */
             facility_id?: string | null;
+            /** Password */
+            password: string;
         };
         /**
          * DonorExclusionReason
