@@ -7,8 +7,11 @@ import { chromium } from "playwright";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SCREENS_DIR = path.resolve(__dirname, "../../docs/screens");
 const BASE_URL = process.env.UI_BASE_URL || "http://127.0.0.1:5173";
-const DEMO_PASSWORD = process.env.DEMO_PASSWORD || "Demo@1234";
-const DEMO_ADMIN_PASSWORD = process.env.DEMO_ADMIN_PASSWORD || DEMO_PASSWORD;
+const DEMO_ACCOUNT_NAMES = {
+  "priya.sharma@medisync.demo": "Priya Sharma",
+  "rahul.verma@medisync.demo": "Rahul Verma",
+  "anita.singh@medisync.demo": "Anita Singh",
+};
 
 fs.mkdirSync(SCREENS_DIR, { recursive: true });
 
@@ -207,8 +210,9 @@ async function signIn(page, email) {
     await logoutBtn.click();
     await page.waitForSelector("#login-email");
   }
-  await page.fill("#login-email", email);
-  await page.fill("#login-password", DEMO_ADMIN_PASSWORD);
+  const accountName = DEMO_ACCOUNT_NAMES[email];
+  if (!accountName) throw new Error(`Unknown demo account: ${email}`);
+  await page.getByRole("button", { name: new RegExp(accountName) }).click();
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForSelector('button:has-text("Demo mode")', { timeout: 15000 });
   await page.waitForSelector("text=Needs attention", { timeout: 15000 });
@@ -242,14 +246,14 @@ async function main() {
     const filledPassword = await page.locator("#login-password").inputValue();
     if (
       filledEmail !== "anita.singh@medisync.demo" ||
-      filledPassword !== DEMO_PASSWORD
+      !filledPassword
     ) {
       throw new Error("Demo account quick-fill did not populate configured credentials.");
     }
     console.log("PASS: Demo credentials quick-fill");
     await auditPage(page, "Login Light (1440px)", "login-desktop.png");
 
-    await page.getByRole("button", { name: "Enter demo" }).click();
+    await page.getByRole("button", { name: "Enter Pharmacist" }).click();
     await page.waitForSelector('button:has-text("Demo mode")', { timeout: 15000 });
     await clickNavTab(page, "Predict");
     await page.waitForSelector("text=Read-only demo");
@@ -259,6 +263,23 @@ async function main() {
     console.log("PASS: Public demo enters without credentials and remains read-only");
     await page.getByRole("button", { name: "Sign out" }).click();
     await page.waitForSelector("#login-email");
+
+    for (const [buttonName, roleName] of [
+      ["Enter Facility manager", "Facility manager"],
+      ["Enter Network admin", "Network admin"],
+    ]) {
+      await page.getByRole("button", { name: buttonName }).click();
+      await page.waitForSelector('button:has-text("Demo mode")', { timeout: 15000 });
+      const signOutTitle = await page
+        .locator('button[aria-label="Sign out"]')
+        .getAttribute("title");
+      if (!signOutTitle?.includes(roleName)) {
+        throw new Error(`Demo entry did not sign in as ${roleName}.`);
+      }
+      await page.getByRole("button", { name: "Sign out" }).click();
+      await page.waitForSelector("#login-email");
+    }
+    console.log("PASS: Facility manager and network admin demo entry");
 
     await page.setViewportSize({ width: 390, height: 844 });
     await auditPage(page, "Login Light (390px)", "login-mobile.png");

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.config import Settings, get_settings
 from app.data.models import UserORM
 from app.data.repo import get_db
+from app.data.seed import DEMO_USERS
 from app.schemas import DemoAccountOut, LoginRequest, UserOut, UserRole
 from app.services.auth import (
     authenticate_user,
@@ -90,20 +91,34 @@ def list_demo_accounts(
     """Return seeded demo accounts for one-click fill on the Login page."""
     if not settings.demo_password:
         return []
+    passwords_by_role = {
+        UserRole.PHARMACIST.value: settings.demo_password,
+        UserRole.FACILITY_MANAGER.value: settings.demo_manager_password
+        or settings.demo_password,
+        UserRole.NETWORK_ADMIN.value: settings.demo_admin_password or settings.demo_password,
+    }
     users = list(
         db.scalars(
             select(UserORM)
-            .where(UserORM.is_active, UserORM.role == UserRole.PHARMACIST.value)
+            .where(
+                UserORM.is_active,
+                UserORM.id.in_([str(user["id"]) for user in DEMO_USERS]),
+            )
             .order_by(UserORM.id)
         )
     )
-    return [
-        DemoAccountOut(
-            name=u.name,
-            email=u.email,
-            role=UserRole(u.role),
-            facility_id=u.facility_id,
-            password=settings.demo_password,
+    accounts = []
+    for user in users:
+        password = passwords_by_role.get(user.role)
+        if not password:
+            continue
+        accounts.append(
+            DemoAccountOut(
+                name=user.name,
+                email=user.email,
+                role=UserRole(user.role),
+                facility_id=user.facility_id,
+                password=password,
+            )
         )
-        for u in users
-    ]
+    return accounts

@@ -23,7 +23,7 @@ const DEMO_STEPS: DemoStep[] = [
   {
     title: "Step 1 of 5: Overview shortage detected",
     description:
-      "Signed in with public pharmacist demo access. Overview flags Amoxicillin 500mg (Demo: X) with 5 units (4.0 days of stock left) vs 7-day delivery lead time.",
+      "Overview flags Amoxicillin 500mg (Demo: X) with 5 units (4.0 days of stock left) vs 7-day delivery lead time.",
     tab: "dashboard",
   },
   {
@@ -45,7 +45,7 @@ const DEMO_STEPS: DemoStep[] = [
   {
     title: "Step 4 of 5: Review nearby sources and proposed transfer",
     description:
-      "Transfers shows Northside Clinic sending batch B-X-B1 to Metro General. Public demo access is read-only; approval requires an authenticated facility manager or network admin.",
+      "Transfers shows Northside Clinic sending batch B-X-B1 to Metro General. Facility managers and network admins can approve; pharmacists can review the proposal.",
     tab: "redistribution",
     focusAlertId: "STK-FAC-A-MED-X",
   },

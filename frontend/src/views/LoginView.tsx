@@ -155,7 +155,7 @@ export function LoginView({ onSuccess }: LoginViewProps) {
 
           <div className="space-y-2 border-t border-line pt-4">
             <div className="text-minimum font-medium text-muted">
-              Public demo access (click to fill)
+              Demo accounts (synthetic only; click to fill or enter directly)
             </div>
             {demoQuery.isLoading ? (
               <p className="text-minimum text-muted">Loading demo accounts...</p>
@@ -164,37 +164,38 @@ export function LoginView({ onSuccess }: LoginViewProps) {
             ) : (
               <div className="divide-y divide-line overflow-hidden rounded-control border border-line">
                 {demoQuery.data?.map((acc) => (
-                  <button
+                  <div
                     key={acc.email}
-                    type="button"
-                    onClick={() => fillDemo(acc)}
-                    className="flex min-h-[2.5rem] w-full flex-wrap items-center justify-between gap-2 bg-surface px-3.5 py-2.5 text-left text-minimum transition duration-150 ease-out hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
+                    className="flex min-h-[3.5rem] flex-wrap items-center justify-between gap-2 bg-surface px-3.5 py-2.5"
                   >
-                    <span className="font-medium text-ink">{acc.name}</span>
-                    <span className="text-muted">
-                      {formatRoleLabel(acc.role)}
-                      {acc.facility_id ? `, ${acc.facility_id}` : ""}
-                    </span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => fillDemo(acc)}
+                      className="flex min-h-[2.5rem] min-w-0 flex-1 flex-wrap items-center justify-between gap-2 rounded-control text-left text-minimum focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
+                    >
+                      <span className="font-medium text-ink">{acc.name}</span>
+                      <span className="text-muted">
+                        {formatRoleLabel(acc.role)}
+                        {acc.facility_id ? `, ${acc.facility_id}` : ""}
+                      </span>
+                    </button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      disabled={loginMutation.isPending}
+                      onClick={() =>
+                        loginMutation.mutate({
+                          email: acc.email,
+                          password: acc.password,
+                        })
+                      }
+                    >
+                      Enter {formatRoleLabel(acc.role)}
+                    </Button>
+                  </div>
                 ))}
               </div>
-            )}
-            {demoQuery.data?.[0] && (
-              <Button
-                type="button"
-                variant="secondary"
-                size="md"
-                disabled={loginMutation.isPending}
-                onClick={() =>
-                  loginMutation.mutate({
-                    email: demoQuery.data![0].email,
-                    password: demoQuery.data![0].password,
-                  })
-                }
-                className="w-full"
-              >
-                {loginMutation.isPending ? "Signing in..." : "Enter demo"}
-              </Button>
             )}
           </div>
         </Surface>

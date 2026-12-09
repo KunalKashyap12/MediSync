@@ -111,14 +111,14 @@ class Settings(BaseSettings):
             if not self.auth_cookie_secure:
                 raise ValueError("AUTH_COOKIE_SECURE must be true in production.")
             if not self.demo_manager_password or not self.demo_admin_password:
-                raise ValueError("Private demo account passwords must be configured in production.")
-            private_passwords = {
+                raise ValueError("Role-specific demo passwords must be configured in production.")
+            role_passwords = {
                 self.demo_manager_password,
                 self.demo_admin_password,
             }
-            if self.demo_password and self.demo_password in private_passwords:
-                raise ValueError("Private demo account passwords must differ from DEMO_PASSWORD.")
-            if len(private_passwords) != 2:
+            if self.demo_password and self.demo_password in role_passwords:
+                raise ValueError("Role demo passwords must differ from DEMO_PASSWORD.")
+            if len(role_passwords) != 2:
                 raise ValueError("DEMO_MANAGER_PASSWORD and DEMO_ADMIN_PASSWORD must differ.")
         return self
 

@@ -210,7 +210,7 @@ def test_role_enforcement_on_transfer_approve_and_audit_logs(tmp_path: Path) -> 
     assert logs.json()[0]["actor_role"] == "FACILITY_MANAGER"
 
 
-def test_demo_account_listing_exposes_only_public_pharmacist_credentials(
+def test_demo_account_listing_returns_credentials_for_all_demo_roles(
     tmp_path: Path,
 ) -> None:
     client, settings = _make_auth_client(tmp_path)
@@ -218,31 +218,23 @@ def test_demo_account_listing_exposes_only_public_pharmacist_credentials(
     response = client.get("/api/v1/auth/demo-accounts")
     assert response.status_code == 200
     accounts = response.json()
-    assert len(accounts) == 1
-    assert accounts[0]["role"] == "PHARMACIST"
-    assert accounts[0]["email"] == "anita.singh@medisync.demo"
-    assert accounts[0]["password"] == settings.demo_password
-
-    assert (
-        client.post(
-            "/api/v1/auth/login",
-            json={
-                "email": "priya.sharma@medisync.demo",
-                "password": settings.demo_password,
-            },
-        ).status_code
-        == 401
-    )
-    assert (
-        client.post(
-            "/api/v1/auth/login",
-            json={
-                "email": "rahul.verma@medisync.demo",
-                "password": settings.demo_password,
-            },
-        ).status_code
-        == 401
-    )
+    assert {account["role"] for account in accounts} == {
+        "PHARMACIST",
+        "FACILITY_MANAGER",
+        "NETWORK_ADMIN",
+    }
+    assert {account["email"] for account in accounts} == {
+        "anita.singh@medisync.demo",
+        "rahul.verma@medisync.demo",
+        "priya.sharma@medisync.demo",
+    }
+    passwords = {account["role"]: account["password"] for account in accounts}
+    assert passwords == {
+        "PHARMACIST": settings.demo_password,
+        "FACILITY_MANAGER": settings.demo_manager_password,
+        "NETWORK_ADMIN": settings.demo_admin_password,
+    }
+    assert len(set(passwords.values())) == 3
 
 
 def test_public_pharmacist_cannot_change_shared_simulation_state(
@@ -261,7 +253,7 @@ def test_public_pharmacist_cannot_change_shared_simulation_state(
     assert response.status_code == 403
 
 
-def test_startup_seed_rotates_existing_private_demo_passwords(tmp_path: Path) -> None:
+def test_startup_seed_rotates_existing_role_demo_passwords(tmp_path: Path) -> None:
     client, settings = _make_auth_client(tmp_path)
     factory = create_session_factory(settings)
     rotated_settings = Settings(
