@@ -99,7 +99,6 @@ def list_demo_accounts(
             email=u.email,
             role=UserRole(u.role),
             facility_id=u.facility_id,
-            password=settings.demo_password,
         )
         for u in users
     ]

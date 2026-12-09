@@ -3,7 +3,9 @@
 from pathlib import Path
 from typing import Generator
 
+import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
@@ -12,6 +14,25 @@ from app.data.seed import seed_database
 from app.main import create_app
 from app.services.auth import reset_login_throttle
 from app.services.engine import invalidate_snapshot_cache
+
+
+def test_production_requires_explicit_jwt_secret_and_secure_cookie() -> None:
+    with pytest.raises(ValidationError, match="JWT_SECRET must be explicitly configured"):
+        Settings(app_env="production")
+
+    with pytest.raises(ValidationError, match="AUTH_COOKIE_SECURE must be true"):
+        Settings(
+            app_env="production",
+            jwt_secret="a-production-secret-that-is-long-enough",
+            auth_cookie_secure=False,
+        )
+
+    settings = Settings(
+        app_env="production",
+        jwt_secret="a-production-secret-that-is-long-enough",
+        auth_cookie_secure=True,
+    )
+    assert settings.app_env == "production"
 
 
 def _make_auth_client(tmp_path: Path) -> tuple[TestClient, Settings]:
@@ -140,3 +161,13 @@ def test_role_enforcement_on_transfer_approve_and_audit_logs(tmp_path: Path) -> 
     assert logs.status_code == 200
     assert logs.json()[0]["actor"] == "Rahul Verma"
     assert logs.json()[0]["actor_role"] == "FACILITY_MANAGER"
+
+
+def test_demo_account_listing_does_not_disclose_passwords(tmp_path: Path) -> None:
+    client, _settings = _make_auth_client(tmp_path)
+
+    response = client.get("/api/v1/auth/demo-accounts")
+    assert response.status_code == 200
+    accounts = response.json()
+    assert accounts
+    assert all("password" not in account for account in accounts)

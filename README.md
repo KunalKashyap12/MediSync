@@ -24,7 +24,7 @@ MediSync helps hospital networks detect **medicine stockouts** before wards run 
 
 ```text
 PromptWars/
-├── .env.example                 # Environment template (JWT secret, DEMO_PASSWORD, Gemini key)
+├── .env.example                 # Environment template (demo password, Gemini key)
 ├── Makefile                     # Convenience setup/dev/test targets
 ├── README.md                    # Platform documentation
 ├── docs/
@@ -108,7 +108,7 @@ flowchart LR
 
 ## Roles & Demo Credentials
 
-Shared demo password (configured via `DEMO_PASSWORD` in `.env.example`, default `Demo@1234`):
+Shared demo password (configured via `DEMO_PASSWORD` in `.env.example`, default `Demo@1234`). The demo-account API returns account identities only; it never returns passwords. Production deployments must set `APP_ENV=production`, provide a unique `JWT_SECRET` of at least 32 characters, and enable secure cookies.
 
 | User | Email | Role | Permissions |
 |---|---|---|---|

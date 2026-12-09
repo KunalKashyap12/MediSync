@@ -15,7 +15,7 @@ import { COPY } from "../lib/copy";
 import type { DemoAccountOut, UserOut, UserRole } from "../types/domain";
 
 interface LoginViewProps {
-  onSuccess: (user: UserOut, startDemo?: boolean) => void;
+  onSuccess: (user: UserOut, startDemo?: boolean, demoPassword?: string) => void;
 }
 
 function formatRoleLabel(role: UserRole): string {
@@ -44,7 +44,7 @@ export function LoginView({ onSuccess }: LoginViewProps) {
 
   const loginMutation = useMutation({
     mutationFn: () => api.login({ email, password }),
-    onSuccess: (user) => onSuccess(user),
+    onSuccess: (user) => onSuccess(user, undefined, password),
   });
 
   const handleSubmit = (e: FormEvent) => {
@@ -54,7 +54,6 @@ export function LoginView({ onSuccess }: LoginViewProps) {
 
   const fillDemo = (acc: DemoAccountOut) => {
     setEmail(acc.email);
-    setPassword(acc.password);
   };
 
   return (
@@ -154,29 +153,34 @@ export function LoginView({ onSuccess }: LoginViewProps) {
 
           <div className="space-y-2 border-t border-line pt-4">
             <div className="text-minimum font-medium text-muted">
-              Demo accounts (click to fill)
+              Demo accounts (click to fill email)
             </div>
             {demoQuery.isLoading ? (
               <p className="text-minimum text-muted">Loading demo accounts...</p>
             ) : (demoQuery.data?.length ?? 0) === 0 ? (
               <p className="text-minimum text-muted">Demo quick-fill disabled.</p>
             ) : (
-              <div className="divide-y divide-line overflow-hidden rounded-control border border-line">
-                {demoQuery.data?.map((acc) => (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    onClick={() => fillDemo(acc)}
-                    className="flex min-h-[2.5rem] w-full flex-wrap items-center justify-between gap-2 bg-surface px-3.5 py-2.5 text-left text-minimum transition duration-150 ease-out hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
-                  >
-                    <span className="font-medium text-ink">{acc.name}</span>
-                    <span className="text-muted">
-                      {formatRoleLabel(acc.role)}
-                      {acc.facility_id ? `, ${acc.facility_id}` : ""}
-                    </span>
-                  </button>
-                ))}
-              </div>
+              <>
+                <div className="divide-y divide-line overflow-hidden rounded-control border border-line">
+                  {demoQuery.data?.map((acc) => (
+                    <button
+                      key={acc.email}
+                      type="button"
+                      onClick={() => fillDemo(acc)}
+                      className="flex min-h-[2.5rem] w-full flex-wrap items-center justify-between gap-2 bg-surface px-3.5 py-2.5 text-left text-minimum transition duration-150 ease-out hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
+                    >
+                      <span className="font-medium text-ink">{acc.name}</span>
+                      <span className="text-muted">
+                        {formatRoleLabel(acc.role)}
+                        {acc.facility_id ? `, ${acc.facility_id}` : ""}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-minimum text-muted">
+                  Enter the demo password provided with your environment.
+                </p>
+              </>
             )}
           </div>
         </Surface>

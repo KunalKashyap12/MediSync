@@ -3,9 +3,10 @@
 import json
 from datetime import date
 from functools import lru_cache
+from secrets import token_urlsafe
 from typing import Annotated, Literal
 
-from pydantic import field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -19,6 +20,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "MediSync AI Supply Intelligence"
+    app_env: Literal["development", "production"] = "development"
     api_prefix: str = "/api/v1"
     currency_symbol: str = "₹"
     database_url: str = "sqlite:///./medisync.db"
@@ -93,7 +95,6 @@ class Settings(BaseSettings):
     seed_version: str = "v2.0-40meds-7fac"
 
     # Demo auth & JWT cookie settings (loaded from env / .env.example)
-    jwt_secret: str = "dev-insecure-placeholder-override-via-env"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 480
     auth_cookie_name: str = "medisync_session"
@@ -102,6 +103,16 @@ class Settings(BaseSettings):
     demo_password: str = ""
     login_rate_limit_attempts: int = 5
     login_rate_limit_window_seconds: int = 60
+    jwt_secret: str = Field(default_factory=lambda: token_urlsafe(32), min_length=32)
+
+    @model_validator(mode="after")
+    def validate_production_security(self) -> "Settings":
+        if self.app_env == "production":
+            if "jwt_secret" not in self.model_fields_set:
+                raise ValueError("JWT_SECRET must be explicitly configured in production.")
+            if not self.auth_cookie_secure:
+                raise ValueError("AUTH_COOKIE_SECURE must be true in production.")
+        return self
 
 
 @lru_cache(maxsize=1)

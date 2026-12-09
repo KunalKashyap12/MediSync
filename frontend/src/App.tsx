@@ -95,6 +95,7 @@ export default function App() {
   const [globalSearch, setGlobalSearch] = useState("");
   const [demoStep, setDemoStep] = useState<number | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [demoPassword, setDemoPassword] = useState<string | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -143,6 +144,7 @@ export default function App() {
   const logoutMutation = useMutation({
     mutationFn: api.logout,
     onSuccess: () => {
+      setDemoPassword(null);
       queryClient.setQueryData(["auth-me"], null);
       queryClient.clear();
       void queryClient.invalidateQueries({ queryKey: ["auth-me"] });
@@ -166,8 +168,11 @@ export default function App() {
   if (!user) {
     return (
       <LoginView
-        onSuccess={(loggedInUser, startDemo) => {
+        onSuccess={(loggedInUser, startDemo, password) => {
           queryClient.setQueryData(["auth-me"], loggedInUser);
+          setDemoPassword(
+            loggedInUser.role === "FACILITY_MANAGER" ? null : password ?? null
+          );
           void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
           if (startDemo) {
             setTab("dashboard");
@@ -195,8 +200,9 @@ export default function App() {
       const mgr = accounts.find(
         (a) => a.role === "FACILITY_MANAGER" && a.facility_id === "FAC-A"
       );
-      if (mgr) {
-        const loggedIn = await api.login({ email: mgr.email, password: mgr.password });
+      if (mgr && demoPassword) {
+        const loggedIn = await api.login({ email: mgr.email, password: demoPassword });
+        setDemoPassword(null);
         queryClient.setQueryData(["auth-me"], loggedIn);
       }
     }
