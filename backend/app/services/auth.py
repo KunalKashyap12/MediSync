@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import time
-from collections import defaultdict
 from datetime import datetime, timedelta, timezone
+from threading import Lock
 from typing import Callable
 
 import bcrypt
@@ -19,12 +19,14 @@ from app.data.repo import get_db
 from app.schemas import UserOut, UserRole
 
 # In-memory sliding-window failed login tracker keyed by client IP
-_FAILED_LOGINS: dict[str, list[float]] = defaultdict(list)
+_FAILED_LOGINS: dict[str, list[float]] = {}
+_FAILED_LOGINS_LOCK = Lock()
 
 
 def reset_login_throttle() -> None:
     """Clear login throttle state (used in tests)."""
-    _FAILED_LOGINS.clear()
+    with _FAILED_LOGINS_LOCK:
+        _FAILED_LOGINS.clear()
 
 
 def hash_password(plain_password: str) -> str:
@@ -46,26 +48,25 @@ def verify_password(plain_password: str, password_hash: str) -> bool:
 
 
 def check_login_throttle(client_ip: str, settings: Settings) -> None:
-    """Raise 429 if client_ip exceeded allowed failed login attempts within window."""
+    """Reserve an attempt atomically, raising 429 after the configured limit."""
     now = time.monotonic()
     cutoff = now - settings.login_rate_limit_window_seconds
-    attempts = [t for t in _FAILED_LOGINS[client_ip] if t >= cutoff]
-    _FAILED_LOGINS[client_ip] = attempts
-    if len(attempts) >= settings.login_rate_limit_attempts:
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Too many failed login attempts. Please wait one minute and try again.",
-        )
-
-
-def record_failed_login(client_ip: str) -> None:
-    """Record a failed login timestamp for throttling."""
-    _FAILED_LOGINS[client_ip].append(time.monotonic())
+    with _FAILED_LOGINS_LOCK:
+        attempts = [t for t in _FAILED_LOGINS.get(client_ip, []) if t >= cutoff]
+        if len(attempts) >= settings.login_rate_limit_attempts:
+            _FAILED_LOGINS[client_ip] = attempts
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many failed login attempts. Please wait one minute and try again.",
+            )
+        attempts.append(now)
+        _FAILED_LOGINS[client_ip] = attempts
 
 
 def clear_failed_logins(client_ip: str) -> None:
     """Reset failed login counter for client_ip after successful authentication."""
-    _FAILED_LOGINS.pop(client_ip, None)
+    with _FAILED_LOGINS_LOCK:
+        _FAILED_LOGINS.pop(client_ip, None)
 
 
 def create_access_token(user: UserORM, settings: Settings) -> str:

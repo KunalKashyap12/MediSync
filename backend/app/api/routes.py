@@ -31,19 +31,21 @@ from app.schemas import (
     UserOut,
     UserRole,
 )
+from app.services.alert_explanations import explain_alert
 from app.services.auth import require_role
-from app.services.engine import (
-    apply_simulation,
+from app.services.network_snapshot import compute_network_snapshot
+from app.services.network_views import (
     build_dashboard_summary,
     build_inventory_rows,
-    compute_network_snapshot,
-    create_transfer_proposal,
-    decide_transfer,
-    explain_alert,
     get_forecast_detail,
-    get_nearby_sources,
 )
 from app.services.settings_service import SettingsService
+from app.services.simulation import apply_simulation
+from app.services.transfers import (
+    create_transfer_proposal,
+    decide_transfer,
+    get_nearby_sources,
+)
 
 router = APIRouter()
 
@@ -135,9 +137,7 @@ def list_inventory(
     """List facility-medicine inventory balances with underlying FEFO batches."""
     eff = _eff(db, settings)
     snapshot = compute_network_snapshot(MediSyncRepository(db), eff)
-    rows = build_inventory_rows(
-        snapshot, eff, facility_id=facility_id, medicine_id=medicine_id
-    )
+    rows = build_inventory_rows(snapshot, eff, facility_id=facility_id, medicine_id=medicine_id)
     paged, total = _paginate(rows, page, page_size)
     return PaginatedInventory(items=paged, total=total, page=page, page_size=page_size)
 
@@ -168,11 +168,7 @@ def list_transfers(
 ) -> PaginatedTransfers:
     """List redistribution transfer proposals."""
     snapshot = compute_network_snapshot(MediSyncRepository(db), _eff(db, settings))
-    filtered = [
-        t
-        for t in snapshot.transfers
-        if status_filter is None or t.status == status_filter
-    ]
+    filtered = [t for t in snapshot.transfers if status_filter is None or t.status == status_filter]
     paged, total = _paginate(filtered, page, page_size)
     return PaginatedTransfers(items=paged, total=total, page=page, page_size=page_size)
 
@@ -194,9 +190,7 @@ def list_nearby_transfer_sources(
 @router.post("/transfers", response_model=TransferProposalOut)
 def propose_transfer(
     body: CreateTransferProposalRequest,
-    user: UserOut = Depends(
-        require_role(UserRole.NETWORK_ADMIN, UserRole.FACILITY_MANAGER)
-    ),
+    user: UserOut = Depends(require_role(UserRole.NETWORK_ADMIN, UserRole.FACILITY_MANAGER)),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> TransferProposalOut:
@@ -213,9 +207,7 @@ def propose_transfer(
 def generate_transfers(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=50, ge=1, le=200),
-    _user: UserOut = Depends(
-        require_role(UserRole.NETWORK_ADMIN, UserRole.FACILITY_MANAGER)
-    ),
+    _user: UserOut = Depends(require_role(UserRole.NETWORK_ADMIN, UserRole.FACILITY_MANAGER)),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> PaginatedTransfers:
@@ -231,9 +223,7 @@ def generate_transfers(
 def approve_transfer(
     transfer_id: str,
     body: TransferDecisionRequest | None = None,
-    user: UserOut = Depends(
-        require_role(UserRole.NETWORK_ADMIN, UserRole.FACILITY_MANAGER)
-    ),
+    user: UserOut = Depends(require_role(UserRole.NETWORK_ADMIN, UserRole.FACILITY_MANAGER)),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> TransferDecisionResponse:
@@ -252,9 +242,7 @@ def approve_transfer(
 def reject_transfer(
     transfer_id: str,
     body: TransferDecisionRequest | None = None,
-    user: UserOut = Depends(
-        require_role(UserRole.NETWORK_ADMIN, UserRole.FACILITY_MANAGER)
-    ),
+    user: UserOut = Depends(require_role(UserRole.NETWORK_ADMIN, UserRole.FACILITY_MANAGER)),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> TransferDecisionResponse:
@@ -281,9 +269,7 @@ def list_procurement(
     """List netted procurement recommendations after accounting for redistribution inflows."""
     snapshot = compute_network_snapshot(MediSyncRepository(db), _eff(db, settings))
     filtered = [
-        p
-        for p in snapshot.procurement
-        if facility_id is None or p.facility_id == facility_id
+        p for p in snapshot.procurement if facility_id is None or p.facility_id == facility_id
     ]
     paged, total = _paginate(filtered, page, page_size)
     return PaginatedProcurement(items=paged, total=total, page=page, page_size=page_size)

@@ -14,9 +14,9 @@ from app.data.repo import create_session_factory, get_db
 from app.data.seed import seed_database
 from app.main import create_app
 from app.schemas import DonorExclusionReason
-from app.services.engine import invalidate_snapshot_cache
 from app.services.expiry import evaluate_fefo_batches
 from app.services.forecast import predict_stockout
+from app.services.network_snapshot import invalidate_snapshot_cache
 from app.services.redistribution import evaluate_nearby_sources
 
 

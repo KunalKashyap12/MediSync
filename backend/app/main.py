@@ -17,7 +17,7 @@ from app.api.routes import router as api_v1_router
 from app.config import get_settings
 from app.data.repo import MediSyncRepository, get_session_factory
 from app.schemas import ErrorResponse
-from app.services.engine import compute_network_snapshot
+from app.services.network_snapshot import compute_network_snapshot
 from app.services.settings_service import SettingsService
 
 logging.basicConfig(
@@ -75,13 +75,21 @@ def create_app() -> FastAPI:
     async def validation_exception_handler(
         _req: Request, exc: RequestValidationError
     ) -> JSONResponse:
+        safe_errors = [
+            {
+                "loc": error.get("loc"),
+                "msg": error.get("msg"),
+                "type": error.get("type"),
+            }
+            for error in exc.errors()
+        ]
         err = ErrorResponse(
             error="ValidationError",
-            detail=str(exc.errors()),
-            code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(safe_errors),
+            code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         )
         return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content=err.model_dump(),
         )
 

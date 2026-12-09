@@ -1,9 +1,11 @@
 """Tests for demo authentication, HttpOnly/SameSite cookie flags, throttling, and RBAC."""
 
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Generator
 
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
@@ -12,8 +14,8 @@ from app.config import Settings, get_settings
 from app.data.repo import create_session_factory, get_db
 from app.data.seed import seed_database
 from app.main import create_app
-from app.services.auth import reset_login_throttle
-from app.services.engine import invalidate_snapshot_cache
+from app.services.auth import check_login_throttle, reset_login_throttle
+from app.services.network_snapshot import invalidate_snapshot_cache
 
 
 def test_production_requires_explicit_jwt_secret_and_secure_cookie() -> None:
@@ -33,6 +35,26 @@ def test_production_requires_explicit_jwt_secret_and_secure_cookie() -> None:
         auth_cookie_secure=True,
     )
     assert settings.app_env == "production"
+
+
+def test_login_throttle_reserves_concurrent_attempts_atomically() -> None:
+    settings = Settings(login_rate_limit_attempts=5)
+    reset_login_throttle()
+
+    def attempt() -> bool:
+        try:
+            check_login_throttle("concurrent-test", settings)
+        except HTTPException as exc:
+            assert exc.status_code == 429
+            return False
+        return True
+
+    try:
+        with ThreadPoolExecutor(max_workers=20) as executor:
+            accepted = list(executor.map(lambda _: attempt(), range(20)))
+        assert sum(accepted) == settings.login_rate_limit_attempts
+    finally:
+        reset_login_throttle()
 
 
 def _make_auth_client(tmp_path: Path) -> tuple[TestClient, Settings]:
@@ -173,3 +195,19 @@ def test_demo_account_listing_includes_configured_password_for_quick_fill(
     accounts = response.json()
     assert accounts
     assert all(account["password"] == settings.demo_password for account in accounts)
+
+
+def test_validation_errors_do_not_echo_submitted_password(tmp_path: Path) -> None:
+    client, _settings = _make_auth_client(tmp_path)
+    submitted_password = "sensitive-password-" * 8
+
+    response = client.post(
+        "/api/v1/auth/login",
+        json={
+            "email": "priya.sharma@medisync.demo",
+            "password": submitted_password,
+        },
+    )
+
+    assert response.status_code == 422
+    assert submitted_password not in response.text

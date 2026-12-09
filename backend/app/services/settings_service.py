@@ -18,7 +18,10 @@ from app.schemas import (
     ThresholdSettingsValues,
     UserOut,
 )
-from app.services.engine import compute_network_snapshot, invalidate_snapshot_cache
+from app.services.network_snapshot import (
+    compute_network_snapshot,
+    invalidate_snapshot_cache,
+)
 
 _THRESHOLD_KEYS = (
     "safety_stock_days",

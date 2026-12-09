@@ -11,7 +11,7 @@ from app.data.repo import create_session_factory, get_db
 from app.data.seed import seed_database
 from app.main import create_app
 from app.services.auth import reset_login_throttle
-from app.services.engine import invalidate_snapshot_cache
+from app.services.network_snapshot import invalidate_snapshot_cache
 
 
 def test_settings_overrides_rbac_and_reset(tmp_path: Path) -> None:

@@ -16,7 +16,6 @@ from app.services.auth import (
     clear_failed_logins,
     create_access_token,
     get_current_user,
-    record_failed_login,
 )
 
 auth_router = APIRouter(prefix="/auth", tags=["auth"])
@@ -36,7 +35,6 @@ def login(
 
     user = authenticate_user(db, body.email, body.password)
     if user is None:
-        record_failed_login(client_ip)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",

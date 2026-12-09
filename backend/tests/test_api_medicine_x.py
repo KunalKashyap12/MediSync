@@ -12,7 +12,7 @@ from app.data.models import AuditLogORM
 from app.data.repo import create_session_factory, get_db
 from app.data.seed import seed_database
 from app.main import create_app
-from app.services.engine import invalidate_snapshot_cache
+from app.services.network_snapshot import invalidate_snapshot_cache
 
 
 def test_medicine_x_end_to_end_api(tmp_path: Path) -> None:

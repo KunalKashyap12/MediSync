@@ -49,7 +49,11 @@ PromptWars/
 │   │   │   └── seed.py          # Deterministic 7-facility / 60-medicine seeder
 │   │   └── services/
 │   │       ├── auth.py          # Password hashing, JWT cookies, RBAC dependencies
-│   │       ├── engine.py        # Network snapshot orchestrator & simulation diff
+│   │       ├── network_snapshot.py # Forecast, expiry, transfer, and procurement snapshot
+│   │       ├── network_views.py # Dashboard, inventory, and forecast response builders
+│   │       ├── transfers.py     # Proposal creation, approval, and nearby sources
+│   │       ├── simulation.py   # What-if simulation and before/after comparison
+│   │       ├── alert_explanations.py # Structured, grounded alert explanations
 │   │       ├── forecast.py      # Holt-Winters ETS + Moving Average fallback & MAPE
 │   │       ├── expiry.py        # FEFO batch depletion & waste reconciliation
 │   │       ├── redistribution.py# HiGHS MILP optimizer & nearby-donor eligibility
@@ -108,7 +112,7 @@ flowchart LR
 
 ## Roles & Demo Credentials
 
-Shared demo password (configured via `DEMO_PASSWORD` in `.env.example`, default `Demo@1234`). The public demo-account endpoint returns the seeded demo credentials so the login screen can quick-fill both fields; these accounts are for synthetic demo data only. Production deployments must set `APP_ENV=production`, provide a unique `JWT_SECRET` of at least 32 characters, and enable secure cookies.
+Local demo password defaults to `Demo@1234`; Render generates a deployment-specific `DEMO_PASSWORD` rather than storing one in the repository. The public demo-account endpoint intentionally returns the seeded credentials so the login screen can quick-fill both fields; anyone who can reach the demo can access these accounts, which must only contain synthetic data. Production deployments must set `APP_ENV=production`, provide a unique `JWT_SECRET` of at least 32 characters, and enable secure cookies.
 
 | User | Email | Role | Permissions |
 |---|---|---|---|

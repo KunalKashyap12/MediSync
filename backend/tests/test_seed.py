@@ -6,7 +6,7 @@ from app.config import Settings
 from app.data.repo import MediSyncRepository, create_session_factory
 from app.data.seed import seed_database
 from app.schemas import RiskLevel
-from app.services.engine import compute_network_snapshot
+from app.services.network_snapshot import compute_network_snapshot
 
 
 def test_seed_canonical_scenario(tmp_path: Path) -> None:
